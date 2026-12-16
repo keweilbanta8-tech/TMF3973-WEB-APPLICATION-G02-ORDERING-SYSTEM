@@ -1,12 +1,344 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" href="css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Roast & Run | Kuching</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    
+
+    <!-- Sticky Header / Navbar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <span class="logo-circle">R&R</span>
+                <span class="logo-text">
+                    <span class="logo-title">Roast & Run</span>
+                    <span class="logo-sub">Kuching</span>
+                </span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#" class="active">Home</a>
+                <a href="#menu">Menu</a>
+                <a href="#promotions">Promotions</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="#" class="cart-btn" aria-label="Cart with 2 items">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 7H6" />
+                        <circle cx="10" cy="20" r="1" />
+                        <circle cx="18" cy="20" r="1" />
+                    </svg>
+                    <span class="cart-badge">2</span>
+                </a>
+                <a href="#" class="account-btn">My Account</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Promotion Banner -->
+        <section id="promotions" class="hero">
+            <div class="hero-overlay"></div>
+            <div class="hero-container">
+                <div class="hero-content">
+                    <div class="promo-pill">
+                        <span class="promo-dot"></span> Grand opening special
+                    </div>
+                    <h1>Buy 1, free 1.<br>Your next brew’s on us.</h1>
+                    <p class="hero-desc">
+                        Meet your new daily ritual. Enjoy a free Signature Brew with every one purchased, this week only.
+                    </p>
+                    <a href="#menu" class="hero-btn">
+                        Explore the menu
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
+                    </a>
+                    <p class="hero-terms">Valid for dine-in and pickup · Terms apply</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="menu-section">
+            <div class="container">
+                <div class="menu-header">
+                    <div>
+                        <p class="eyebrow">Made fresh for you</p>
+                        <h2>Find your brew</h2>
+                    </div>
+                    <div class="search-wrapper">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                        <input type="text" class="search-input" placeholder="Search drinks...">
+                    </div>
+                </div>
+
+                <!-- Category Tabs -->
+                <div class="category-tabs">
+                    <button class="tab-btn active">All Drinks</button>
+                    <button class="tab-btn">Basic Brew</button>
+                    <button class="tab-btn">Non-Coffee</button>
+                    <button class="tab-btn">Artisan Brew</button>
+                    <button class="tab-btn">Hot Beverages</button>
+                </div>
+
+                <!-- Drink Cards Grid (8 Products from Figma) -->
+                <div class="product-grid">
+
+                    <!-- Product 1 -->
+                    <article class="product-card">
+                        <div class="product-img">
+                            <img src="https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=800&q=85" alt="Kopi Cloud">
+                            <span class="badge-category">Basic Brew</span>
+                        </div>
+                        <div class="product-body">
+                            <h3>Kopi Cloud</h3>
+                            <p class="product-desc">Silky espresso, fresh milk and a velvety cream cap.</p>
+                            <div class="price-row">
+                                <div>
+                                    <p class="price-label">Normal price</p>
+                                    <p class="np-value">NP: RM 12.00</p>
+                                </div>
+                                <div class="mp-box">
+                                    <p class="mp-label">Member price</p>
+                                    <p class="mp-value">MP: RM 10.00</p>
+                                </div>
+                            </div>
+                            <button class="add-cart-btn">Add to Cart</button>
+                        </div>
+                    </article>
+
+                    <!-- Product 2 -->
+                    <article class="product-card">
+                        <div class="product-img">
+                            <img src="https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=800&q=85" alt="Gula Apong Latte">
+                            <span class="badge-category">Artisan Brew</span>
+                        </div>
+                        <div class="product-body">
+                            <h3>Gula Apong Latte</h3>
+                            <p class="product-desc">Our signature latte sweetened with Sarawak palm sugar.</p>
+                            <div class="price-row">
+                                <div>
+                                    <p class="price-label">Normal price</p>
+                                    <p class="np-value">NP: RM 14.00</p>
+                                </div>
+                                <div class="mp-box">
+                                    <p class="mp-label">Member price</p>
+                                    <p class="mp-value">MP: RM 11.50</p>
+                                </div>
+                            </div>
+                            <button class="add-cart-btn">Add to Cart</button>
+                        </div>
+                    </article>
+
+                    <!-- Product 3 -->
+                    <article class="product-card">
+                        <div class="product-img">
+                            <img src="https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=800&q=85" alt="Cocoa Oat Bliss">
+                            <span class="badge-category">Non-Coffee</span>
+                        </div>
+                        <div class="product-body">
+                            <h3>Cocoa Oat Bliss</h3>
+                            <p class="product-desc">Dutch cocoa, oat milk and a pinch of sea salt.</p>
+                            <div class="price-row">
+                                <div>
+                                    <p class="price-label">Normal price</p>
+                                    <p class="np-value">NP: RM 13.00</p>
+                                </div>
+                                <div class="mp-box">
+                                    <p class="mp-label">Member price</p>
+                                    <p class="mp-value">MP: RM 11.00</p>
+                                </div>
+                            </div>
+                            <button class="add-cart-btn">Add to Cart</button>
+                        </div>
+                    </article>
+
+                    <!-- Product 4 -->
+                    <article class="product-card">
+                        <div class="product-img">
+                            <img src="https://images.unsplash.com/photo-1521302080334-4bebac2763a6?auto=format&fit=crop&w=800&q=85" alt="Long Black">
+                            <span class="badge-category">Basic Brew</span>
+                        </div>
+                        <div class="product-body">
+                            <h3>Long Black</h3>
+                            <p class="product-desc">Double espresso poured over filtered water.</p>
+                            <div class="price-row">
+                                <div>
+                                    <p class="price-label">Normal price</p>
+                                    <p class="np-value">NP: RM 9.00</p>
+                                </div>
+                                <div class="mp-box">
+                                    <p class="mp-label">Member price</p>
+                                    <p class="mp-value">MP: RM 7.50</p>
+                                </div>
+                            </div>
+                            <button class="add-cart-btn">Add to Cart</button>
+                        </div>
+                    </article>
+
+                    <!-- Product 5 -->
+                    <article class="product-card">
+                        <div class="product-img">
+                            <img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=800&q=85" alt="Pandan Matcha">
+                            <span class="badge-category">Non-Coffee</span>
+                        </div>
+                        <div class="product-body">
+                            <h3>Pandan Matcha</h3>
+                            <p class="product-desc">Earthy matcha with fragrant pandan and fresh milk.</p>
+                            <div class="price-row">
+                                <div>
+                                    <p class="price-label">Normal price</p>
+                                    <p class="np-value">NP: RM 15.00</p>
+                                </div>
+                                <div class="mp-box">
+                                    <p class="mp-label">Member price</p>
+                                    <p class="mp-value">MP: RM 12.50</p>
+                                </div>
+                            </div>
+                            <button class="add-cart-btn">Add to Cart</button>
+                        </div>
+                    </article>
+
+                    <!-- Product 6 -->
+                    <article class="product-card">
+                        <div class="product-img">
+                            <img src="https://images.unsplash.com/photo-1517959105821-eaf2591984ca?auto=format&fit=crop&w=800&q=85" alt="Orange Cold Brew">
+                            <span class="badge-category">Artisan Brew</span>
+                        </div>
+                        <div class="product-body">
+                            <h3>Orange Cold Brew</h3>
+                            <p class="product-desc">Slow-steeped coffee brightened with fresh citrus.</p>
+                            <div class="price-row">
+                                <div>
+                                    <p class="price-label">Normal price</p>
+                                    <p class="np-value">NP: RM 14.00</p>
+                                </div>
+                                <div class="mp-box">
+                                    <p class="mp-label">Member price</p>
+                                    <p class="mp-value">MP: RM 12.00</p>
+                                </div>
+                            </div>
+                            <button class="add-cart-btn">Add to Cart</button>
+                        </div>
+                    </article>
+
+                    <!-- Product 7 -->
+                    <article class="product-card">
+                        <div class="product-img">
+                            <img src="https://images.unsplash.com/photo-1561882468-9110e03e0f78?auto=format&fit=crop&w=800&q=85" alt="Hot Caramel Latte">
+                            <span class="badge-category">Hot Beverages</span>
+                        </div>
+                        <div class="product-body">
+                            <h3>Hot Caramel Latte</h3>
+                            <p class="product-desc">Comforting espresso with caramel and steamed milk.</p>
+                            <div class="price-row">
+                                <div>
+                                    <p class="price-label">Normal price</p>
+                                    <p class="np-value">NP: RM 13.00</p>
+                                </div>
+                                <div class="mp-box">
+                                    <p class="mp-label">Member price</p>
+                                    <p class="mp-value">MP: RM 11.00</p>
+                                </div>
+                            </div>
+                            <button class="add-cart-btn">Add to Cart</button>
+                        </div>
+                    </article>
+
+                    <!-- Product 8 (Unavailable) -->
+                    <article class="product-card unavailable">
+                        <div class="product-img">
+                            <img src="https://images.unsplash.com/photo-1627998691167-4dab0dfcae42?auto=format&fit=crop&w=800&q=85" alt="Yuzu Espresso Fizz">
+                            <span class="badge-category">Artisan Brew</span>
+                            <span class="badge-unavailable">Unavailable</span>
+                        </div>
+                        <div class="product-body">
+                            <h3>Yuzu Espresso Fizz</h3>
+                            <p class="product-desc">Sparkling yuzu soda finished with bold espresso.</p>
+                            <div class="price-row">
+                                <div>
+                                    <p class="price-label">Normal price</p>
+                                    <p class="np-value">NP: RM 15.00</p>
+                                </div>
+                                <div class="mp-box">
+                                    <p class="mp-label">Member price</p>
+                                    <p class="mp-value">MP: RM 13.00</p>
+                                </div>
+                            </div>
+                            <button class="add-cart-btn" disabled>Currently unavailable</button>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Membership Promo Strip -->
+        <section class="member-strip">
+            <div class="container member-flex">
+                <div>
+                    <p class="eyebrow-dark">Roast & Run members</p>
+                    <h2>Good brews. Better prices.</h2>
+                    <p class="member-sub">Join free and save on every cup, from your very first order.</p>
+                </div>
+                <a href="#" class="member-btn">Become a member</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div>
+                <a href="#" class="logo footer-logo">
+                    <span class="logo-circle">R&R</span>
+                    <span class="logo-text">
+                        <span class="logo-title">Roast & Run</span>
+                        <span class="logo-sub">Kuching</span>
+                    </span>
+                </a>
+                <p class="footer-desc">
+                    Small-batch brews made for Kuching days. Grab a cup, get moving, and make every commute a little warmer.
+                </p>
+            </div>
+
+            <div>
+                <h3>Kiosk hours</h3>
+                <p class="footer-hours">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span>
+                        Mon–Fri · 7:00 AM–8:00 PM<br>
+                        Sat–Sun · 8:00 AM–9:00 PM
+                    </span>
+                </p>
+                <p class="footer-address">Jalan Song, Kuching, Sarawak</p>
+            </div>
+
+            <div>
+                <h3>Quick links</h3>
+                <ul class="footer-links">
+                    <li><a href="#menu">Our menu</a></li>
+                    <li><a href="#">Member rewards</a></li>
+                    <li><a href="#">Pickup information</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            © 2025 Roast & Run. Proudly brewed in Kuching.
+        </div>
+    </footer>
+
 </body>
 </html>
