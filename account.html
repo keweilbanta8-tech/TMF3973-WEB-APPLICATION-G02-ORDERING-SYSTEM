@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roast &amp; Run | My Account &amp; Rewards</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+
+    <!-- Shared Sticky Header (reuses style.css) -->
+    <header class="navbar" id="site-header">
+        <div class="nav-container">
+            <a href="index.html" class="logo" aria-label="Roast and Run home">
+                <span class="logo-circle">R&amp;R</span>
+                <span class="logo-text">
+                    <span class="logo-title">Roast &amp; Run</span>
+                    <span class="logo-sub">Kuching</span>
+                </span>
+            </a>
+
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="index.html#menu">Menu</a>
+                <a href="index.html#promotions">Promotions</a>
+                <a href="account.html?tab=orders" data-nav-tab="orders">My Orders</a>
+                <a href="account.html?tab=rewards" data-nav-tab="rewards">Rewards</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="#" class="cart-btn" aria-label="Cart with 2 items">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 3h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 7H6" />
+                        <circle cx="10" cy="20" r="1" />
+                        <circle cx="18" cy="20" r="1" />
+                    </svg>
+                    <span class="cart-badge" aria-hidden="true">2</span>
+                </a>
+                <a href="account.html?tab=overview" data-nav-tab="overview" class="account-btn desktop-only-btn">My Account</a>
+                <button
+                    type="button"
+                    id="mobile-menu-toggle"
+                    class="mobile-menu-btn"
+                    aria-label="Toggle menu"
+                    aria-controls="mobile-navigation"
+                    aria-expanded="false"
+                >
+                    <svg id="menu-icon-bars" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 7h16M4 12h16M4 17h16" />
+                    </svg>
+                    <svg id="menu-icon-close" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                        <path d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Collapsible Navigation -->
+        <nav id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation" hidden>
+            <a href="index.html">Home</a>
+            <a href="index.html#menu">Menu</a>
+            <a href="index.html#promotions">Promotions</a>
+            <a href="account.html?tab=orders" data-nav-tab="orders">My Orders</a>
+            <a href="account.html?tab=rewards" data-nav-tab="rewards">Rewards</a>
+            <a href="account.html?tab=overview" data-nav-tab="overview" class="mobile-account-btn">My Account</a>
+        </nav>
+    </header>
+
+    <!-- Combined Member & Loyalty Dashboard -->
+    <main aria-labelledby="member-title" class="dashboard-main">
+        <div class="dashboard-container">
+
+            <!-- Header Row -->
+            <div class="dashboard-top">
+                <div>
+                    <p class="eyebrow-lg">Roast &amp; Run Members</p>
+                    <h1 id="member-title">My Account &amp; Rewards</h1>
+                    <p class="welcome-text">
+                        Welcome back, <strong id="header-member-name">Aina Rahman</strong> · <span id="header-member-email">aina@example.com</span>
+                    </p>
+                </div>
+                <button type="button" class="btn-secondary logout-top-btn" data-logout>Log Out</button>
+            </div>
+
+            <!-- Persistent Membership & Points Summary -->
+            <section aria-label="Membership and points summary" class="summary-grid">
+                <article class="status-card">
+                    <div class="card-top-row">
+                        <h2 class="card-label status-label">Membership Status</h2>
+                        <span class="symbol-circle dark">
+                            <svg class="symbol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M8 13 6 22l6-3 6 3-2-9M12 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm0 3 1 2 2 .3-1.5 1.5.4 2.2-1.9-1-2 1 .4-2.2L9 7.3l2-.3Z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <p class="summary-value">Gold Member</p>
+                    <p class="summary-note status-note">Enjoy Member Price (MP) on every drink.</p>
+                </article>
+
+                <article class="dash-card summary-card">
+                    <div class="card-top-row">
+                        <h2 class="card-label">Current Loyalty Balance</h2>
+                        <span class="symbol-circle">
+                            <svg class="symbol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10m-3-7h6m-6 4h6" />
+                            </svg>
+                        </span>
+                    </div>
+                    <p class="summary-value balance-value">
+                        <span id="summary-points">175</span> <span class="pts-unit">pts</span>
+                    </p>
+                    <p class="summary-note">Points are added only after an order is marked Completed.</p>
+                </article>
+
+                <article class="dash-card summary-card">
+                    <div class="card-top-row">
+                        <h2 class="card-label">Next Reward Milestone</h2>
+                        <span class="symbol-circle">
+                            <svg class="symbol-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <p class="milestone-title" id="milestone-text">75 pts away from Free Drink &amp; Pastry</p>
+                    <div
+                        class="progress-bar"
+                        id="milestone-bar"
+                        role="progressbar"
+                        aria-label="Free Drink & Pastry milestone"
+                        aria-valuemin="0"
+                        aria-valuemax="250"
+                        aria-valuenow="175"
+                        aria-valuetext="175 of 250 points collected"
+                    >
+                        <div class="progress-fill" id="progress-fill" style="width: 70%;"></div>
+                    </div>
+                    <p class="milestone-caption" id="milestone-caption">175 / 250 pts collected</p>
+                </article>
+            </section>
+
+            <!-- Accessible Pill Tab Bar -->
+            <div role="tablist" aria-label="Member dashboard" class="tab-bar">
+                <button id="member-tab-overview" type="button" role="tab" data-tab="overview" aria-selected="true" aria-controls="member-panel-overview" tabindex="0" class="pill-btn active">Overview</button>
+                <button id="member-tab-rewards" type="button" role="tab" data-tab="rewards" aria-selected="false" aria-controls="member-panel-rewards" tabindex="-1" class="pill-btn">Rewards &amp; Loyalty</button>
+                <button id="member-tab-orders" type="button" role="tab" data-tab="orders" aria-selected="false" aria-controls="member-panel-orders" tabindex="-1" class="pill-btn">My Orders</button>
+                <button id="member-tab-profile" type="button" role="tab" data-tab="profile" aria-selected="false" aria-controls="member-panel-profile" tabindex="-1" class="pill-btn">Profile &amp; Settings</button>
+            </div>
+
+            <!-- TAB 1: Overview -->
+            <section role="tabpanel" id="member-panel-overview" aria-labelledby="member-tab-overview" tabindex="0" class="tab-panel">
+                <div class="overview-grid">
+                    <div>
+                        <p class="section-eyebrow">Your activity</p>
+                        <h2 class="section-heading">Recent orders</h2>
+                        <p class="section-sub">A quick view of your latest orders and their current status.</p>
+                        <p class="orders-count-note" id="orders-count-note">3 total orders · 2 completed</p>
+
+                        <div class="recent-orders-list" id="recent-orders-list"></div>
+
+                        <button type="button" class="btn-secondary mt-4" id="view-all-orders-btn">View all orders</button>
+                    </div>
+
+                    <aside class="dash-card perks-aside">
+                        <p class="eyebrow-muted">Loyalty programme</p>
+                        <h2 class="perks-title">Your points, your perks.</h2>
+                        <p class="perks-sub" id="overview-perks-sub">Here’s what you can claim with your points.</p>
+                        <ul class="perks-list" id="overview-rewards-list"></ul>
+                        <button type="button" class="btn-primary mt-6" id="view-all-rewards-btn">View all rewards</button>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- TAB 2: Rewards & Loyalty -->
+            <section role="tabpanel" id="member-panel-rewards" aria-labelledby="member-tab-rewards" tabindex="0" class="tab-panel" hidden>
+                <section aria-labelledby="available-rewards">
+                    <h2 id="available-rewards" class="section-heading" tabindex="-1">Available Rewards</h2>
+                    <p class="section-sub-sm">Claim your points for rewards on your next pickup order.</p>
+
+                    <div role="status">
+                        <p id="redeem-notice" class="notice-banner" hidden></p>
+                    </div>
+
+                    <div class="rewards-grid" id="rewards-grid"></div>
+                </section>
+
+                <section aria-labelledby="loyalty-history" class="sub-section-gap">
+                    <div class="history-header">
+                        <div>
+                            <h2 id="loyalty-history" class="section-heading">Loyalty History</h2>
+                            <p class="section-sub-sm">Track points earned from completed orders and redeemed rewards.</p>
+                        </div>
+                        <div role="group" aria-label="Filter loyalty history" class="filter-group">
+                            <button type="button" class="pill-btn active" data-history-filter="All" aria-pressed="true">All</button>
+                            <button type="button" class="pill-btn" data-history-filter="Earned" aria-pressed="false">Earned</button>
+                            <button type="button" class="pill-btn" data-history-filter="Redeemed" aria-pressed="false">Redeemed</button>
+                        </div>
+                    </div>
+
+                    <div role="region" aria-label="Loyalty history table, scroll horizontally if needed" tabindex="0" class="dash-card scroll-table mt-5">
+                        <table class="data-table history-table">
+                            <caption class="sr-only" id="history-caption">Loyalty history: All</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Activity</th>
+                                    <th scope="col">Order ID</th>
+                                    <th scope="col" class="text-right">Points</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-body"></tbody>
+                        </table>
+                    </div>
+
+                    <p class="demo-note">Demo rewards and points reset when you refresh.</p>
+                </section>
+            </section>
+
+            <!-- TAB 3: My Orders -->
+            <section role="tabpanel" id="member-panel-orders" aria-labelledby="member-tab-orders" tabindex="0" class="tab-panel" hidden>
+                <!-- Orders List View -->
+                <div id="orders-list-view">
+                    <p class="section-eyebrow">Order history</p>
+                    <h2 class="section-heading">My Orders</h2>
+                    <p class="section-sub">View your current and past orders, including order details and pickup status.</p>
+
+                    <div class="dash-card mt-6">
+                        <div role="region" aria-label="Order history table" tabindex="0" class="scroll-table rounded-inherit">
+                            <table class="data-table orders-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Order ID</th>
+                                        <th scope="col">Date &amp; time</th>
+                                        <th scope="col">Total</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Detail View -->
+                <div id="order-detail-view" hidden>
+                    <button type="button" class="back-link-btn" id="back-to-orders-btn">← Back to all orders</button>
+                    <div class="dash-card detail-card">
+                        <div class="detail-top">
+                            <div>
+                                <p class="section-eyebrow">Order details</p>
+                                <h2 class="section-heading" id="detail-order-id"></h2>
+                                <p class="section-sub" id="detail-placed-at"></p>
+                            </div>
+                            <span id="detail-status-badge" class="status-badge"></span>
+                        </div>
+
+                        <div role="region" aria-label="Order items table" tabindex="0" class="scroll-table mt-8">
+                            <table class="detail-items-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Item</th>
+                                        <th scope="col" class="text-center">Quantity</th>
+                                        <th scope="col" class="text-right">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detail-items-body"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="detail-summary-box">
+                            <div>
+                                <p class="detail-label">Total amount</p>
+                                <p class="detail-value" id="detail-total"></p>
+                            </div>
+                            <div>
+                                <p class="detail-label">Payment method</p>
+                                <p class="detail-value" id="detail-method"></p>
+                            </div>
+                            <div>
+                                <p class="detail-label">Payment status</p>
+                                <p class="detail-value" id="detail-payment-status"></p>
+                            </div>
+                        </div>
+
+                        <p class="pickup-pay-note">Payment is collected at the counter during pickup.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: Profile & Settings -->
+            <section role="tabpanel" id="member-panel-profile" aria-labelledby="member-tab-profile" tabindex="0" class="tab-panel" hidden>
+                <div class="profile-wrap">
+                    <p class="section-eyebrow">Account settings</p>
+                    <h2 class="section-heading">Profile &amp; Settings</h2>
+                    <p class="section-sub">View your account information and update your name or phone number.</p>
+
+                    <form id="profile-form" class="dash-card profile-card" novalidate>
+                        <label class="field">
+                            <span class="field-label">Full Name *</span>
+                            <input type="text" id="profile-name" class="field-input" value="Aina Rahman" required>
+                        </label>
+
+                        <label class="field">
+                            <span class="field-label">Email</span>
+                            <input type="email" id="profile-email" class="field-input readonly-input" value="aina@example.com" readonly>
+                            <span class="field-help">Email editing is not allowed.</span>
+                        </label>
+
+                        <label class="field">
+                            <span class="field-label">Phone Number *</span>
+                            <input type="tel" id="profile-phone" class="field-input" value="+60 12 345 6789" required>
+                        </label>
+
+                        <label class="field">
+                            <span class="field-label">New Password</span>
+                            <input type="password" id="profile-new-password" class="field-input" autocomplete="new-password" placeholder="Leave blank to keep your current password">
+                        </label>
+
+                        <label class="field">
+                            <span class="field-label">Confirm New Password</span>
+                            <input type="password" id="profile-confirm-password" class="field-input" autocomplete="new-password" placeholder="Re-enter your new password">
+                            <span class="field-help">In this Demo, password changes are validated in the frontend only.</span>
+                        </label>
+
+                        <p id="profile-message" role="status" class="notice-banner no-mt" hidden></p>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Save Changes</button>
+                            <button type="button" class="btn-secondary" data-logout>Log Out</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Redeem Confirmation Dialog -->
+        <dialog id="redeem-dialog" class="dash-card redeem-dialog" aria-labelledby="redeem-title" aria-describedby="redeem-description">
+            <h2 id="redeem-title">Redeem reward?</h2>
+            <p id="redeem-description">
+                Use <strong id="modal-cost"></strong> to claim <strong id="modal-title"></strong> for your next pickup?
+            </p>
+            <div class="dialog-actions">
+                <button type="button" id="cancel-redeem-btn" class="btn-secondary">Cancel</button>
+                <button type="button" id="confirm-redeem-btn" class="btn-primary">Confirm redemption</button>
+            </div>
+        </dialog>
+    </main>
+
+    <!-- Shared Footer (reuses style.css) -->
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div>
+                <a href="index.html" class="logo footer-logo" aria-label="Roast and Run home">
+                    <span class="logo-circle">R&amp;R</span>
+                    <span class="logo-text">
+                        <span class="logo-title">Roast &amp; Run</span>
+                        <span class="logo-sub">Kuching</span>
+                    </span>
+                </a>
+                <p class="footer-desc">
+                    Small-batch brews made for Kuching days. Grab a cup, get moving, and make every commute a little warmer.
+                </p>
+            </div>
+
+            <div id="kiosk-hours" class="kiosk-hours-anchor">
+                <h3>Kiosk hours</h3>
+                <p class="footer-hours">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span>
+                        Mon–Fri · 7:00 AM–8:00 PM<br>
+                        Sat–Sun · 8:00 AM–9:00 PM
+                    </span>
+                </p>
+                <p class="footer-address">Jalan Song, Kuching, Sarawak</p>
+            </div>
+
+            <div>
+                <h3>Quick links</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html#menu">Our menu</a></li>
+                    <li><a href="account.html?tab=rewards" data-nav-tab="rewards">Member rewards</a></li>
+                    <li><a href="#kiosk-hours">Pickup information</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            © 2026 Roast &amp; Run. Proudly brewed in Kuching.
+        </div>
+    </footer>
+
+    <script>
+        // --- Data (matches MemberDashboard.tsx) ---
+        const member = {
+            name: "Aina Rahman",
+            email: "aina@example.com",
+            phone: "+60 12 345 6789",
+            membershipStatus: "Gold Member",
+            loyaltyPoints: 175
+        };
+
+        const initialOrders = [
+            {
+                id: "BG-2026-0018",
+                placedAt: "15 Dec 2026, 10:35 AM",
+                status: "Ready for Pickup",
+                paymentStatus: "Unpaid",
+                paymentMethod: "Pay at Counter",
+                items: [
+                    { name: "Kopi Cloud", quantity: 2, unitPrice: 10 },
+                    { name: "Gula Apong Latte", quantity: 1, unitPrice: 11.5 }
+                ]
+            },
+            {
+                id: "BG-2026-0012",
+                placedAt: "12 Dec 2026, 2:10 PM",
+                status: "Completed",
+                paymentStatus: "Paid",
+                paymentMethod: "Pay at Counter",
+                items: [{ name: "Long Black", quantity: 1, unitPrice: 7.5 }]
+            },
+            {
+                id: "BG-2026-0007",
+                placedAt: "08 Dec 2026, 9:20 AM",
+                status: "Completed",
+                paymentStatus: "Paid",
+                paymentMethod: "Pay at Counter",
+                items: [
+                    { name: "Pandan Matcha", quantity: 1, unitPrice: 12.5 },
+                    { name: "Cocoa Oat Bliss", quantity: 1, unitPrice: 11 }
+                ]
+            }
+        ];
+
+        const rewards = [
+            { tag: "Discount", title: "RM 5 Off Any Drink", description: "Use on your next Roast & Run pickup order.", cost: 80, icon: "ticket" },
+            { tag: "Basic Brew", title: "Free Basic Brew", description: "Redeem one Kopi Cloud or Long Black for free.", cost: 100, icon: "cup" },
+            { tag: "Artisan Brew", title: "Free Artisan Brew", description: "Claim a Gula Apong Latte or Orange Cold Brew.", cost: 150, icon: "sparkle" },
+            { tag: "Bundle", title: "Free Drink & Pastry", description: "One signature drink paired with any pastry.", cost: 250, icon: "gift" }
+        ];
+
+        const sampleHistory = [
+            { id: "1042", date: "2026-12-16", activity: "Completed order (2 drinks)", orderId: "ORD-1042", points: 20 },
+            { id: "sample-redemption", date: "2026-12-14", activity: "Redeemed: RM 5 Off Any Drink", points: -80 },
+            { id: "1029", date: "2026-12-11", activity: "Completed order (1 drink)", orderId: "ORD-1029", points: 10 },
+            { id: "1015", date: "2026-12-08", activity: "Completed order (3 drinks)", orderId: "ORD-1015", points: 30 }
+        ];
+
+        const symbolPaths = {
+            ticket: "M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4V7Zm10 0v2m0 2v2m0 2v2",
+            cup: "M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Zm13 1h2a2 2 0 1 1 0 4h-2M8 3v3m5-3v3",
+            sparkle: "M10 3c0 5-2 7-7 8 5 1 7 3 7 8 1-5 3-7 8-8-5-1-7-3-8-8Zm8 0v4m-2-2h4m0 11v5m-2.5-2.5h5",
+            gift: "M4 11h16v9H4zm-1-4h18v4H3zm9 0v13m0-13H8a2 2 0 1 1 2-2l2 2Zm0 0h4a2 2 0 1 0-2-2l-2 2Z"
+        };
+
+        const statusClasses = {
+            "Pending": "badge-pending",
+            "Preparing": "badge-preparing",
+            "Ready for Pickup": "badge-ready",
+            "Completed": "badge-completed",
+            "Cancelled": "badge-cancelled"
+        };
+
+        const milestone = rewards[3];
+        const tabIds = ["overview", "rewards", "orders", "profile"];
+        const dateFormat = new Intl.DateTimeFormat("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            timeZone: "Asia/Kuching"
+        });
+        const currency = (amount) => `RM ${amount.toFixed(2)}`;
+        const orderTotal = (order) => order.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+        const orderItemCount = (order) => order.items.reduce((sum, item) => sum + item.quantity, 0);
+
+        // --- App State ---
+        let activeTab = "overview";
+        let redemptions = [];
+        let historyFilter = "All";
+        let selectedOrderId = null;
+        let pendingReward = null;
+        let lastRedeemTrigger = null;
+
+        const currentPoints = () => redemptions.reduce((bal, item) => bal + item.points, member.loyaltyPoints);
+
+        // --- Helpers ---
+        function createSymbolBadge(iconName) {
+            const wrap = document.createElement("span");
+            wrap.className = "symbol-circle";
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("class", "symbol-icon");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("stroke", "currentColor");
+            svg.setAttribute("stroke-width", "1.5");
+            svg.setAttribute("stroke-linecap", "round");
+            svg.setAttribute("stroke-linejoin", "round");
+            svg.setAttribute("aria-hidden", "true");
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", symbolPaths[iconName]);
+            svg.appendChild(path);
+            wrap.appendChild(svg);
+            return wrap;
+        }
+
+        function createStatusBadge(status) {
+            const span = document.createElement("span");
+            span.className = `status-badge ${statusClasses[status]}`;
+            span.textContent = status;
+            return span;
+        }
+
+        // --- Mobile Nav ---
+        const siteHeader = document.getElementById("site-header");
+        const menuToggle = document.getElementById("mobile-menu-toggle");
+        const mobileNav = document.getElementById("mobile-navigation");
+        const iconBars = document.getElementById("menu-icon-bars");
+        const iconClose = document.getElementById("menu-icon-close");
+
+        function setMenuOpen(isOpen) {
+            mobileNav.hidden = !isOpen;
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            iconBars.hidden = isOpen;
+            iconClose.hidden = !isOpen;
+        }
+
+        menuToggle.addEventListener("click", () => setMenuOpen(mobileNav.hidden));
+        siteHeader.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !mobileNav.hidden) {
+                setMenuOpen(false);
+                menuToggle.focus();
+            }
+        });
+
+        // --- Summary & Overview Rendering ---
+        function renderSummaryAndOverviewRewards() {
+            const pts = currentPoints();
+            const remaining = Math.max(0, milestone.cost - pts);
+            const progress = Math.min(pts, milestone.cost);
+
+            document.getElementById("summary-points").textContent = String(pts);
+            document.getElementById("milestone-text").textContent = remaining
+                ? `${remaining} pts away from ${milestone.title}`
+                : `${milestone.title} unlocked`;
+            const bar = document.getElementById("milestone-bar");
+            bar.setAttribute("aria-valuenow", String(progress));
+            bar.setAttribute("aria-valuetext", `${pts} of ${milestone.cost} points collected`);
+            document.getElementById("progress-fill").style.width = `${(progress / milestone.cost) * 100}%`;
+            document.getElementById("milestone-caption").textContent = `${pts} / ${milestone.cost} pts collected`;
+
+            // Overview top 2 affordable rewards
+            const affordable = rewards.filter((r) => r.cost <= pts).slice(0, 2);
+            const perksSub = document.getElementById("overview-perks-sub");
+            const perksList = document.getElementById("overview-rewards-list");
+            perksList.innerHTML = "";
+
+            if (affordable.length) {
+                perksSub.textContent = "Here’s what you can claim with your points.";
+                perksList.hidden = false;
+                affordable.forEach((reward) => {
+                    const li = document.createElement("li");
+                    li.className = "perks-item";
+                    const titleSpan = document.createElement("span");
+                    titleSpan.className = "perks-item-title";
+                    titleSpan.textContent = reward.title;
+                    const costSpan = document.createElement("span");
+                    costSpan.className = "perks-item-cost";
+                    costSpan.textContent = `${reward.cost} pts`;
+                    li.append(createSymbolBadge(reward.icon), titleSpan, costSpan);
+                    perksList.appendChild(li);
+                });
+            } else {
+                perksSub.textContent = `Earn ${rewards[0].cost - pts} more pts to unlock your first available reward.`;
+                perksList.hidden = true;
+            }
+        }
+
+        // --- Rewards Grid & Dialog ---
+        const redeemDialog = document.getElementById("redeem-dialog");
+        const cancelRedeemBtn = document.getElementById("cancel-redeem-btn");
+        const confirmRedeemBtn = document.getElementById("confirm-redeem-btn");
+        const rewardsHeading = document.getElementById("available-rewards");
+        const redeemNotice = document.getElementById("redeem-notice");
+
+        function renderRewardsGrid() {
+            const pts = currentPoints();
+            const grid = document.getElementById("rewards-grid");
+            grid.innerHTML = "";
+
+            rewards.forEach((reward) => {
+                const needed = Math.max(0, reward.cost - pts);
+                const card = document.createElement("article");
+                card.className = `reward-card${needed ? " locked" : ""}`;
+
+                const topRow = document.createElement("div");
+                topRow.className = "card-top-row";
+                const tag = document.createElement("span");
+                tag.className = "reward-tag";
+                tag.textContent = reward.tag;
+                topRow.append(tag, createSymbolBadge(reward.icon));
+
+                const h3 = document.createElement("h3");
+                h3.textContent = reward.title;
+
+                const desc = document.createElement("p");
+                desc.className = "reward-desc";
+                desc.textContent = reward.description;
+
+                const footer = document.createElement("div");
+                footer.className = "reward-footer";
+
+                const cost = document.createElement("p");
+                cost.className = "reward-cost";
+                cost.innerHTML = `${reward.cost} <span class="cost-unit">pts</span>`;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn-primary full-w mt-3";
+                btn.disabled = needed > 0;
+                btn.textContent = needed ? `Need ${needed} more pts` : "Redeem";
+                btn.setAttribute(
+                    "aria-label",
+                    needed ? `Need ${needed} more pts for ${reward.title}` : `Redeem ${reward.title}`
+                );
+                btn.addEventListener("click", () => {
+                    lastRedeemTrigger = btn;
+                    pendingReward = reward;
+                    document.getElementById("modal-cost").textContent = `${reward.cost} pts`;
+                    document.getElementById("modal-title").textContent = reward.title;
+                    redeemDialog.showModal();
+                    cancelRedeemBtn.focus();
+                });
+
+                footer.append(cost, btn);
+                card.append(topRow, h3, desc, footer);
+                grid.appendChild(card);
+            });
+        }
+
+        function renderHistoryTable() {
+            const tbody = document.getElementById("history-body");
+            document.getElementById("history-caption").textContent = `Loyalty history: ${historyFilter}`;
+            tbody.innerHTML = "";
+
+            const rows = [...redemptions, ...sampleHistory].filter(
+                (entry) => historyFilter === "All" || (historyFilter === "Earned" ? entry.points > 0 : entry.points < 0)
+            );
+
+            rows.forEach((entry) => {
+                const tr = document.createElement("tr");
+
+                const tdDate = document.createElement("td");
+                tdDate.className = "nowrap muted-cell";
+                const time = document.createElement("time");
+                time.dateTime = entry.date;
+                time.textContent = dateFormat.format(new Date(entry.date));
+                tdDate.appendChild(time);
+
+                const tdActivity = document.createElement("td");
+                tdActivity.className = "activity-cell";
+                tdActivity.textContent = entry.activity;
+
+                const tdOrder = document.createElement("td");
+                tdOrder.className = "nowrap muted-cell";
+                tdOrder.textContent = entry.orderId ?? "—";
+
+                const tdPts = document.createElement("td");
+                tdPts.className = `nowrap text-right ${entry.points > 0 ? "pts-add" : "pts-minus"}`;
+                tdPts.textContent = `${entry.points > 0 ? "+" : ""}${entry.points} pts`;
+
+                tr.append(tdDate, tdActivity, tdOrder, tdPts);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function setHistoryFilter(nextFilter) {
+            historyFilter = nextFilter;
+            document.querySelectorAll("[data-history-filter]").forEach((btn) => {
+                const active = btn.dataset.historyFilter === nextFilter;
+                btn.classList.toggle("active", active);
+                btn.setAttribute("aria-pressed", String(active));
+            });
+            renderHistoryTable();
+        }
+
+        document.querySelectorAll("[data-history-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => setHistoryFilter(btn.dataset.historyFilter));
+        });
+
+        cancelRedeemBtn.addEventListener("click", () => redeemDialog.close());
+
+        confirmRedeemBtn.addEventListener("click", () => {
+            if (!pendingReward) return;
+            const pts = currentPoints();
+            if (pts < pendingReward.cost) {
+                redeemNotice.textContent = `You need ${pendingReward.cost - pts} more pts to redeem ${pendingReward.title}.`;
+            } else {
+                const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : String(Date.now());
+                redemptions.unshift({
+                    id,
+                    date: new Date().toISOString(),
+                    activity: `Redeemed: ${pendingReward.title}`,
+                    points: -pendingReward.cost
+                });
+                setHistoryFilter("All");
+                renderSummaryAndOverviewRewards();
+                renderRewardsGrid();
+                redeemNotice.textContent = `${pendingReward.title} redeemed. You have ${currentPoints()} pts remaining.`;
+            }
+            redeemNotice.hidden = false;
+            redeemDialog.close();
+        });
+
+        redeemDialog.addEventListener("close", () => {
+            pendingReward = null;
+            if (lastRedeemTrigger && lastRedeemTrigger.disabled) {
+                rewardsHeading.focus({ preventScroll: true });
+            } else if (lastRedeemTrigger) {
+                lastRedeemTrigger.focus({ preventScroll: true });
+            }
+        });
+
+        // --- Orders Rendering ---
+        function renderOrders() {
+            const completed = initialOrders.filter((o) => o.status === "Completed").length;
+            document.getElementById("orders-count-note").textContent = `${initialOrders.length} total orders · ${completed} completed`;
+
+            // Overview recent order cards
+            const recentList = document.getElementById("recent-orders-list");
+            recentList.innerHTML = "";
+            initialOrders.slice(0, 3).forEach((order) => {
+                const card = document.createElement("article");
+                card.className = "dash-card order-mini-card";
+
+                const top = document.createElement("div");
+                top.className = "order-mini-top";
+                const info = document.createElement("div");
+                const idEl = document.createElement("p");
+                idEl.className = "order-id-text";
+                idEl.textContent = order.id;
+                const dateEl = document.createElement("p");
+                dateEl.className = "order-date-text";
+                dateEl.textContent = order.placedAt;
+                info.append(idEl, dateEl);
+                top.append(info, createStatusBadge(order.status));
+
+                const bottom = document.createElement("div");
+                bottom.className = "order-mini-bottom";
+                const meta = document.createElement("p");
+                meta.className = "order-meta-text";
+                meta.textContent = `${orderItemCount(order)} item(s) · ${currency(orderTotal(order))}`;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "text-link-btn";
+                btn.textContent = "View details →";
+                btn.addEventListener("click", () => selectTab("orders", order.id, true));
+                bottom.append(meta, btn);
+
+                card.append(top, bottom);
+                recentList.appendChild(card);
+            });
+
+            // My Orders full table
+            const tbody = document.getElementById("orders-table-body");
+            tbody.innerHTML = "";
+            initialOrders.forEach((order) => {
+                const tr = document.createElement("tr");
+
+                const tdId = document.createElement("td");
+                tdId.className = "order-id-cell";
+                tdId.textContent = order.id;
+
+                const tdDate = document.createElement("td");
+                tdDate.className = "muted-cell";
+                tdDate.textContent = order.placedAt;
+
+                const tdTotal = document.createElement("td");
+                tdTotal.className = "order-total-cell";
+                tdTotal.textContent = currency(orderTotal(order));
+
+                const tdStatus = document.createElement("td");
+                tdStatus.appendChild(createStatusBadge(order.status));
+
+                const tdAction = document.createElement("td");
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "text-link-btn";
+                btn.textContent = "View";
+                btn.setAttribute("aria-label", `View order ${order.id}`);
+                btn.addEventListener("click", () => {
+                    selectedOrderId = order.id;
+                    renderOrderDetailView();
+                });
+                tdAction.appendChild(btn);
+
+                tr.append(tdId, tdDate, tdTotal, tdStatus, tdAction);
+                tbody.appendChild(tr);
+            });
+
+            renderOrderDetailView();
+        }
+
+        function renderOrderDetailView() {
+            const order = initialOrders.find((o) => o.id === selectedOrderId);
+            const listView = document.getElementById("orders-list-view");
+            const detailView = document.getElementById("order-detail-view");
+
+            if (!order) {
+                listView.hidden = false;
+                detailView.hidden = true;
+                return;
+            }
+
+            listView.hidden = true;
+            detailView.hidden = false;
+
+            document.getElementById("detail-order-id").textContent = order.id;
+            document.getElementById("detail-placed-at").textContent = `Placed on ${order.placedAt}`;
+
+            const badge = document.getElementById("detail-status-badge");
+            badge.className = `status-badge ${statusClasses[order.status]}`;
+            badge.textContent = order.status;
+
+            const itemsBody = document.getElementById("detail-items-body");
+            itemsBody.innerHTML = "";
+            order.items.forEach((item) => {
+                const tr = document.createElement("tr");
+                const tdName = document.createElement("td");
+                tdName.className = "item-name-cell";
+                tdName.textContent = item.name;
+                const tdQty = document.createElement("td");
+                tdQty.className = "text-center";
+                tdQty.textContent = String(item.quantity);
+                const tdSub = document.createElement("td");
+                tdSub.className = "text-right";
+                tdSub.textContent = currency(item.quantity * item.unitPrice);
+                tr.append(tdName, tdQty, tdSub);
+                itemsBody.appendChild(tr);
+            });
+
+            document.getElementById("detail-total").textContent = currency(orderTotal(order));
+            document.getElementById("detail-method").textContent = order.paymentMethod;
+            document.getElementById("detail-payment-status").textContent = order.paymentStatus;
+        }
+
+        document.getElementById("back-to-orders-btn").addEventListener("click", () => {
+            selectedOrderId = null;
+            renderOrderDetailView();
+        });
+
+        // --- Tab Switching & Keyboard Support ---
+        function selectTab(tab, orderId = null, focusTab = false) {
+            if (!tabIds.includes(tab)) tab = "overview";
+            activeTab = tab;
+            selectedOrderId = orderId;
+
+            tabIds.forEach((id) => {
+                const btn = document.getElementById(`member-tab-${id}`);
+                const panel = document.getElementById(`member-panel-${id}`);
+                const selected = id === activeTab;
+                btn.classList.toggle("active", selected);
+                btn.setAttribute("aria-selected", String(selected));
+                btn.tabIndex = selected ? 0 : -1;
+                panel.hidden = !selected;
+                if (selected && focusTab) btn.focus();
+            });
+
+            // Sync top nav active links
+            document.querySelectorAll(".nav-links [data-nav-tab], .mobile-nav [data-nav-tab]").forEach((link) => {
+                const navTab = link.dataset.navTab;
+                const isActive = (navTab === "orders" && activeTab === "orders") || (navTab === "rewards" && activeTab === "rewards");
+                link.classList.toggle("active", isActive);
+                if (isActive) link.setAttribute("aria-current", "page");
+                else link.removeAttribute("aria-current");
+            });
+
+            renderOrderDetailView();
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("tab", activeTab);
+            nextUrl.hash = "";
+            window.history.replaceState({}, "", nextUrl);
+        }
+
+        tabIds.forEach((id, index) => {
+            const btn = document.getElementById(`member-tab-${id}`);
+            btn.addEventListener("click", () => selectTab(id));
+            btn.addEventListener("keydown", (event) => {
+                let next;
+                if (event.key === "ArrowRight") next = (index + 1) % tabIds.length;
+                else if (event.key === "ArrowLeft") next = (index - 1 + tabIds.length) % tabIds.length;
+                else if (event.key === "Home") next = 0;
+                else if (event.key === "End") next = tabIds.length - 1;
+                else return;
+                event.preventDefault();
+                selectTab(tabIds[next], null, true);
+            });
+        });
+
+        // Intercept same-page nav links so demo state stays intact
+        document.querySelectorAll("[data-nav-tab]").forEach((link) => {
+            link.addEventListener("click", (event) => {
+                event.preventDefault();
+                setMenuOpen(false);
+                selectTab(link.dataset.navTab, null, false);
+                window.scrollTo({ top: 0, behavior: "instant" });
+            });
+        });
+
+        document.getElementById("view-all-orders-btn").addEventListener("click", () => selectTab("orders", null, true));
+        document.getElementById("view-all-rewards-btn").addEventListener("click", () => selectTab("rewards", null, true));
+
+        // --- Profile Form Validation ---
+        document.getElementById("profile-form").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const msg = document.getElementById("profile-message");
+            const nameInput = document.getElementById("profile-name");
+            const phoneInput = document.getElementById("profile-phone");
+            const newPwInput = document.getElementById("profile-new-password");
+            const confirmPwInput = document.getElementById("profile-confirm-password");
+
+            const name = nameInput.value.trim();
+            const phone = phoneInput.value.trim();
+            const newPw = newPwInput.value;
+            const confirmPw = confirmPwInput.value;
+
+            msg.hidden = false;
+            if (!name) {
+                msg.textContent = "Please enter your full name.";
+                return;
+            }
+            if (!/^[+0-9\s()-]{8,20}$/.test(phone)) {
+                msg.textContent = "Please enter a valid phone number.";
+                return;
+            }
+            if (newPw || confirmPw) {
+                if (newPw !== confirmPw) {
+                    msg.textContent = "The new password and confirmation do not match.";
+                    return;
+                }
+                if (!/^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])\S{6,8}$/.test(newPw)) {
+                    msg.textContent = "Password must be 6–8 characters with an uppercase letter, a number and a special character, with no spaces.";
+                    return;
+                }
+            }
+
+            member.name = name;
+            member.phone = phone;
+            document.getElementById("header-member-name").textContent = member.name;
+            nameInput.value = member.name;
+            phoneInput.value = member.phone;
+            newPwInput.value = "";
+            confirmPwInput.value = "";
+
+            msg.textContent = newPw
+                ? "Profile saved for this session. Your password was validated but not changed in this demo."
+                : "Your profile changes have been saved for this session.";
+        });
+
+        // --- Log Out ---
+        document.querySelectorAll("[data-logout]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                window.location.href = "index.html";
+            });
+        });
+
+        // --- Initial Render ---
+        const params = new URLSearchParams(window.location.search);
+        const initialTabParam = params.get("tab") || window.location.hash.replace("#", "") || "overview";
+
+        renderSummaryAndOverviewRewards();
+        renderRewardsGrid();
+        renderHistoryTable();
+        renderOrders();
+        selectTab(initialTabParam);
+    </script>
+</body>
+</html>
