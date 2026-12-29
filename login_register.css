@@ -26,17 +26,18 @@
 }
 
 label {
+    display: block;
     font-size: medium;
     font-weight: 500;
+    margin-top: 20px;
 }
 
 form {
-    object-fit: cover;
+    display: block;
 }
 
 .textfield {
-    margin-bottom: 20px;
-    margin-top: 10px;
+    margin-top: -10px;
     padding: 15px;
     border-radius: 10px;
     width: 120%;
@@ -59,7 +60,7 @@ form {
 }
 
 .direct {
-    margin-left: 43%;
+    margin-left: 40%;
 }
 
 .direct a {
@@ -69,4 +70,14 @@ form {
 
 .direct a:hover {
     text-decoration: underline;
+}
+
+.error-message {
+    display: block;
+    color: red;
+    margin-top: 10px;
+}
+
+input:user-invalid {
+    border-color: red;
 }

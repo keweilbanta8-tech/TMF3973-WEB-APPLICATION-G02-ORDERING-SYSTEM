@@ -62,16 +62,23 @@ function validationError($message) {
 			<p class="title">Log in to Roast & Run</p>
 			<p class="subtitle">Pick up where you left off - and save on this order</p>
 
-			<label for="email">Email Address <label style="color: red; font-weight: 1000;">*</label><br>
-			<input type="email" name="email" id="email" placeholder="you@example.com" required class="textfield"><br>
+			<div class="form-group">
+				<label for="email">Email Address</label><br>
+				<input type="email" name="email" id="email" placeholder="you@example.com" required class="textfield"><br>
+				<span class="error-message"></span>
+			</div>
 
-			<label for="password">Password <label style="color: red; font-weight: 1000;">*</label></label><br>
-			<input type="password" name="password" id="password" placeholder="At least 8 characters" required class="textfield"><br>
+			<div class="form_group">
+				<label for="password">Password</label><br>
+				<input type="password" name="password" id="password" placeholder="At least 8 characters" required class="textfield"><br>
+				<span class="error-message"></span>
+			</div>
 
+			<br>
 			<input type="submit" name="login" value="Log In" class="submit_button">
 		</form>	
 		<div class="direct">
-			<p>New to ...? <a href="signup.php">Register free</a></p>
+			<p>New to Roast & Run? <a href="signup.php">Register free</a></p>
 		</div>			
 	</div>
 </body>
