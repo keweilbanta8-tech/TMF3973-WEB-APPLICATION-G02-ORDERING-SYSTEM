@@ -241,16 +241,43 @@ th {
 </main>
 
 <script>
-const customers = [
-    {
-        id: 1,
-        name: "Aina Rahman",
-        email: "aina@example.com",
-        phone: "+60 12 345 6789",
-        membership: "Gold Member",
-        points: 175
+let customers = [];
+
+async function loadCustomers() {
+    try {
+        const response = await fetch("staff-loyalty.php", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load customer records.");
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !Array.isArray(data.customers)) {
+            throw new Error("Invalid customer data.");
+        }
+
+        customers = data.customers.map(customer => ({
+            id: Number(customer.userId),
+            name: customer.name,
+            email: customer.email,
+            phone: customer.phone,
+            membership: customer.membership,
+            points: Number(customer.points)
+        }));
+
+        renderCustomers();
+
+    } catch (error) {
+        console.error(error);
+
+        document.getElementById("noResults").hidden = false;
+        document.getElementById("noResults").textContent =
+            "Unable to load customer records. Please check your administrator login and database connection.";
     }
-];
+}
 
 let selectedCustomerId = null;
 
@@ -347,7 +374,7 @@ document.getElementById("cancelAdjustment").addEventListener("click", () => {
     document.getElementById("adjustPoints").hidden = true;
 });
 
-renderCustomers();
+loadCustomers();
 </script>
 
 </body>
