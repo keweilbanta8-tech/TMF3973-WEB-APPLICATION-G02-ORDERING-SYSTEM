@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Loyalty Management | Roast & Run</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f8f5f0;
+    color: #30251e;
+}
+
+header {
+    background: #38271f;
+    color: white;
+    padding: 20px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+nav {
+    background: #5b4030;
+    padding: 12px 20px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 3px 12px #00000012;
+}
+
+input, select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+    margin: 8px 0;
+}
+
+button {
+    background: #795548;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5d4037;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #eee6df;
+}
+
+.badge {
+    background: #e8f5e9;
+    color: #256029;
+    padding: 6px 10px;
+    border-radius: 20px;
+}
+
+.message {
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 20px;
+    }
+
+    .container {
+        margin-top: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Roast & Run | Staff Dashboard</h1>
+</header>
+
+<nav>
+    <a href="#customers">Customer Records</a>
+    <a href="#rewards">Rewards Management</a>
+</nav>
+
+<main class="container">
+
+<section class="card" id="customers">
+    <h2>Customer Loyalty Records</h2>
+    <p>Search and view customer membership information.</p>
+
+    <label for="searchCustomer">Search Customer</label>
+    <input
+        type="search"
+        id="searchCustomer"
+        placeholder="Search by name, email or phone number"
+    >
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Membership</th>
+                    <th>Loyalty Points</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="customerTable"></tbody>
+        </table>
+    </div>
+
+    <p id="noResults" hidden>No customers found.</p>
+</section>
+
+<section class="card" id="adjustPoints" hidden>
+    <h2>Adjust Loyalty Points</h2>
+
+    <p>Customer: <strong id="selectedCustomer"></strong></p>
+
+    <form id="pointsForm">
+        <label for="pointsAmount">Points Adjustment *</label>
+        <input
+            type="number"
+            id="pointsAmount"
+            placeholder="Example: 20 or -20"
+            step="1"
+            required
+        >
+
+        <label for="reason">Reason *</label>
+        <input
+            type="text"
+            id="reason"
+            placeholder="Enter adjustment reason"
+            required
+        >
+
+        <button type="submit">Save Adjustment</button>
+        <button type="button" id="cancelAdjustment">Cancel</button>
+    </form>
+
+    <p id="adjustMessage" class="message" role="status"></p>
+</section>
+
+<section class="card" id="rewards">
+    <h2>Rewards Management</h2>
+    <p>Available rewards for Roast & Run members.</p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Reward</th>
+                    <th>Required Points</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>RM 5 Off Any Drink</td>
+                    <td>80</td>
+                    <td><span class="badge">Active</span></td>
+                </tr>
+                <tr>
+                    <td>Free Basic Brew</td>
+                    <td>100</td>
+                    <td><span class="badge">Active</span></td>
+                </tr>
+                <tr>
+                    <td>Free Artisan Brew</td>
+                    <td>150</td>
+                    <td><span class="badge">Active</span></td>
+                </tr>
+                <tr>
+                    <td>Free Drink & Pastry</td>
+                    <td>250</td>
+                    <td><span class="badge">Active</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+</main>
+
+<script>
+const customers = [
+    {
+        id: 1,
+        name: "Aina Rahman",
+        email: "aina@example.com",
+        phone: "+60 12 345 6789",
+        membership: "Gold Member",
+        points: 175
+    }
+];
+
+let selectedCustomerId = null;
+
+const customerTable = document.getElementById("customerTable");
+const searchInput = document.getElementById("searchCustomer");
+
+function renderCustomers() {
+    const search = searchInput.value.toLowerCase().trim();
+
+    const filtered = customers.filter(customer =>
+        customer.name.toLowerCase().includes(search) ||
+        customer.email.toLowerCase().includes(search) ||
+        customer.phone.toLowerCase().includes(search)
+    );
+
+    customerTable.replaceChildren();
+
+    filtered.forEach(customer => {
+        const row = document.createElement("tr");
+
+        [
+            customer.name,
+            customer.email,
+            customer.phone,
+            customer.membership,
+            String(customer.points)
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = "Adjust Points";
+        button.addEventListener("click", () => {
+            selectedCustomerId = customer.id;
+
+            document.getElementById("selectedCustomer").textContent =
+                customer.name;
+
+            document.getElementById("adjustPoints").hidden = false;
+            document.getElementById("adjustMessage").textContent = "";
+            document.getElementById("pointsForm").reset();
+
+            document.getElementById("adjustPoints").scrollIntoView();
+        });
+
+        actionCell.appendChild(button);
+        row.appendChild(actionCell);
+        customerTable.appendChild(row);
+    });
+
+    document.getElementById("noResults").hidden =
+        filtered.length !== 0;
+}
+
+searchInput.addEventListener("input", renderCustomers);
+
+document.getElementById("pointsForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const amount = Number(document.getElementById("pointsAmount").value);
+    const reason = document.getElementById("reason").value.trim();
+
+    const customer = customers.find(c => c.id === selectedCustomerId);
+
+    if (!customer || !Number.isSafeInteger(amount) ||
+        amount === 0 || !reason) {
+        document.getElementById("adjustMessage").textContent =
+            "Please enter a valid points adjustment and reason.";
+        return;
+    }
+
+    if (customer.points + amount < 0) {
+        document.getElementById("adjustMessage").textContent =
+            "Loyalty balance cannot be negative.";
+        return;
+    }
+
+    customer.points += amount;
+
+    document.getElementById("adjustMessage").textContent =
+        "Demo adjustment successful. Reason: " + reason;
+
+    renderCustomers();
+    document.getElementById("pointsForm").reset();
+});
+
+document.getElementById("cancelAdjustment").addEventListener("click", () => {
+    selectedCustomerId = null;
+    document.getElementById("adjustPoints").hidden = true;
+});
+
+renderCustomers();
+</script>
+
+</body>
+</html>
