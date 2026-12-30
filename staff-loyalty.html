@@ -200,40 +200,45 @@ th {
 
 <section class="card" id="rewards">
     <h2>Rewards Management</h2>
-    <p>Available rewards for Roast & Run members.</p>
-
+    <p>Add, edit and deactivate loyalty rewards.</p>
+ 
+    <form id="rewardForm">
+        <input type="hidden" id="rewardId">
+ 
+        <label for="rewardName">Reward Name *</label>
+        <input type="text" id="rewardName" maxlength="150" required>
+ 
+        <label for="rewardDescription">Description</label>
+        <input type="text" id="rewardDescription" maxlength="2000">
+ 
+        <label for="rewardPoints">Required Points *</label>
+        <input type="number" id="rewardPoints"
+               min="1" max="1000000" step="1" required>
+ 
+        <button type="submit" id="saveRewardBtn">
+            Add Reward
+        </button>
+ 
+        <button type="button" id="cancelRewardBtn">
+            Cancel
+        </button>
+    </form>
+ 
+    <p id="rewardMessage" role="status" class="message"></p>
+ 
     <div class="table-wrapper">
         <table>
             <thead>
                 <tr>
                     <th>Reward</th>
-                    <th>Required Points</th>
+                    <th>Description</th>
+                    <th>Points</th>
                     <th>Status</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
-
-            <tbody>
-                <tr>
-                    <td>RM 5 Off Any Drink</td>
-                    <td>80</td>
-                    <td><span class="badge">Active</span></td>
-                </tr>
-                <tr>
-                    <td>Free Basic Brew</td>
-                    <td>100</td>
-                    <td><span class="badge">Active</span></td>
-                </tr>
-                <tr>
-                    <td>Free Artisan Brew</td>
-                    <td>150</td>
-                    <td><span class="badge">Active</span></td>
-                </tr>
-                <tr>
-                    <td>Free Drink & Pastry</td>
-                    <td>250</td>
-                    <td><span class="badge">Active</span></td>
-                </tr>
-            </tbody>
+ 
+            <tbody id="rewardsTable"></tbody>
         </table>
     </div>
 </section>
@@ -431,6 +436,196 @@ document.getElementById("cancelAdjustment").addEventListener("click", () => {
     document.getElementById("adjustPoints").hidden = true;
 });
 
+let rewards = [];
+
+const rewardForm = document.getElementById("rewardForm");
+const rewardMessage = document.getElementById("rewardMessage");
+const rewardsTable = document.getElementById("rewardsTable");
+
+async function loadRewards() {
+    try {
+        const response = await fetch("manage-rewards.php", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load rewards.");
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !Array.isArray(data.rewards)) {
+            throw new Error("Invalid rewards response.");
+        }
+
+        rewards = data.rewards;
+        renderRewards();
+
+    } catch (error) {
+        console.error(error);
+        rewardMessage.textContent = "Unable to load rewards.";
+    }
+}
+
+function renderRewards() {
+    rewardsTable.replaceChildren();
+
+    rewards.forEach(reward => {
+        const row = document.createElement("tr");
+
+        const active = Number(reward.is_active) === 1;
+
+        [
+            reward.reward_name,
+            reward.description || "",
+            String(reward.points_required),
+            active ? "Active" : "Inactive"
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.textContent = "Edit";
+
+        editBtn.addEventListener("click", () => {
+            document.getElementById("rewardId").value =
+                reward.reward_id;
+
+            document.getElementById("rewardName").value =
+                reward.reward_name;
+
+            document.getElementById("rewardDescription").value =
+                reward.description || "";
+
+            document.getElementById("rewardPoints").value =
+                reward.points_required;
+
+            document.getElementById("saveRewardBtn").textContent =
+                "Save Changes";
+
+            rewardForm.scrollIntoView();
+        });
+
+        actionCell.appendChild(editBtn);
+
+        if (active) {
+            const deactivateBtn = document.createElement("button");
+            deactivateBtn.type = "button";
+            deactivateBtn.textContent = "Deactivate";
+
+            deactivateBtn.addEventListener("click", async () => {
+                if (!confirm("Deactivate this reward?")) return;
+
+                await saveRewardRequest({
+                    action: "deactivate",
+                    rewardId: Number(reward.reward_id)
+                });
+            });
+
+            actionCell.appendChild(deactivateBtn);
+        }
+
+        row.appendChild(actionCell);
+        rewardsTable.appendChild(row);
+    });
+}
+
+async function saveRewardRequest(payload) {
+    try {
+        const tokenResponse = await fetch("csrf-token.php", {
+            credentials: "same-origin"
+        });
+
+        if (!tokenResponse.ok) {
+            throw new Error("Unable to verify administrator session.");
+        }
+
+        const tokenData = await tokenResponse.json();
+
+        if (!tokenData.success || !tokenData.csrf_token) {
+            throw new Error("Security token unavailable.");
+        }
+
+        const response = await fetch("manage-rewards.php", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": tokenData.csrf_token
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Request failed.");
+        }
+
+        rewardMessage.textContent = data.message;
+        rewardForm.reset();
+        document.getElementById("rewardId").value = "";
+        document.getElementById("saveRewardBtn").textContent =
+            "Add Reward";
+
+        await loadRewards();
+
+    } catch (error) {
+        console.error(error);
+        rewardMessage.textContent =
+            "Unable to save reward. Please try again.";
+    }
+}
+
+rewardForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const rewardId = document.getElementById("rewardId").value;
+    const name = document.getElementById("rewardName").value.trim();
+    const description =
+        document.getElementById("rewardDescription").value.trim();
+    const pointsText = document.getElementById("rewardPoints").value.trim();
+    const points = Number(pointsText);
+
+    if (
+        !name ||
+        name.length > 150 ||
+        description.length > 2000 ||
+        pointsText === "" ||
+        !Number.isSafeInteger(points) ||
+        points < 1 ||
+        points > 1000000
+    ) {
+        rewardMessage.textContent = "Please enter valid reward details.";
+        return;
+    }
+
+    const payload = {
+        action: rewardId ? "edit" : "add",
+        name,
+        description,
+        points
+    };
+
+    if (rewardId) {
+        payload.rewardId = Number(rewardId);
+    }
+
+    await saveRewardRequest(payload);
+});
+
+document.getElementById("cancelRewardBtn").addEventListener("click", () => {
+    rewardForm.reset();
+    document.getElementById("rewardId").value = "";
+    document.getElementById("saveRewardBtn").textContent = "Add Reward";
+    rewardMessage.textContent = "";
+});    
+    
 loadCustomers();
 </script>
 
