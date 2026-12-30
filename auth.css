@@ -1,3 +1,7 @@
+.is-hidden {
+    display: none;
+}
+
 .background_img {
     position: absolute;
     width: 40%;
@@ -78,6 +82,10 @@ form {
     margin-top: 10px;
 }
 
-input:user-invalid {
+/* input:user-invalid {
+    border-color: red;
+} */
+
+.form_style:not(.is-hidden) input.field-error {
     border-color: red;
 }

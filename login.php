@@ -43,43 +43,7 @@ if(isset($_POST['login'])) {
 
 <?php
 function validationError($message) {
-    echo "<script>alert('$message');window.location.href='./login.php';</script>";
+    echo "<script>alert('$message');window.location.href='./auth.html';</script>";
     exit;
 }
 ?>
-
-<!DOCTYPE html>
-<html>
-<head>
-	<title>Login</title>
-	<script src="validation.js"></script>
-	<link rel="stylesheet" href="login_register.css">
-</head>
-<body>
-	<image src="assets/coffee.png" class="background_img">
-	<div class="form_style">
-		<form method="post" action="login.php" name="myForm" enctype="multipart/form-data" onsubmit="return(validate() && validateEmail());">
-			<p class="title">Log in to Roast & Run</p>
-			<p class="subtitle">Pick up where you left off - and save on this order</p>
-
-			<div class="form-group">
-				<label for="email">Email Address</label><br>
-				<input type="email" name="email" id="email" placeholder="you@example.com" required class="textfield"><br>
-				<span class="error-message"></span>
-			</div>
-
-			<div class="form_group">
-				<label for="password">Password</label><br>
-				<input type="password" name="password" id="password" placeholder="At least 8 characters" required class="textfield"><br>
-				<span class="error-message"></span>
-			</div>
-
-			<br>
-			<input type="submit" name="login" value="Log In" class="submit_button">
-		</form>	
-		<div class="direct">
-			<p>New to Roast & Run? <a href="signup.php">Register free</a></p>
-		</div>			
-	</div>
-</body>
-</html>

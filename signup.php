@@ -57,7 +57,7 @@ if(isset($_POST['submit'])) {
     $stmt->bind_param("sssss", $fullName, $email, $tel, $passwordHash, $role);
 
     if ($stmt->execute()) {
-        echo "<script>alert('Registered successful');window.location.href='./login.php';</script>";
+        echo "<script>alert('Registered successful');window.location.href='./auth.html';</script>";
     } else {
         die("Could not execute the insert query: " . $stmt->error);
     }
@@ -70,65 +70,7 @@ function specialCharacters($string) {
 }
 
 function validationError($message) {
-    echo "<script>alert('$message');window.location.href='./signup.php';</script>";
+    echo "<script>alert('$message');window.location.href='./auth.html?mode=signup';</script>";
     exit;
 }
 ?>
-
-<!DOCTYPE html>
-<html>
-<head>
-	<title>Sign Up</title>
-	<script src="validation.js"></script>
-	<link rel="stylesheet" href="login_register.css">
-</head>
-<body>
-	<div>
-		<image src="assets/coffee.png" class="background_img">
-		<div class="form_style">
-			<form method="post" action="signup.php" name="myForm" enctype="multipart/form-data" onsubmit="return(validate() && validateEmail() && validatePassword() && validateConfirmPassword());" novalidate>
-				<p class="title">Create Your Account</p>
-				<p class="subtitle">It's free, quick, and makes every cup more rewarding</p>
-                <!-- <label style="color: red; font-weight: 1000;">*</label> -->
-                <div class="form_group">
-                    <label for="fullName">Full Name</label><br>
-                    <input type="text" name="fullName" id="fullName" placeholder="e.g. Aina Rahman" autofocus required class="textfield"><br>
-                    <span class="error-message"></span>
-                </div>
-
-                <div class="form_group">
-                    <label for="email">Email Address</label><br>
-				    <input type="email" name="email" id="email" placeholder="you@example.com" required class="textfield"><br>
-                    <span class="error-message"></span>
-                </div>
-
-                <div class="form_group">
-                    <label for="tel">Telephone</label><br>
-                    <input type="tel" name="telephone" id="tel" placeholder="60-10-1234567" pattern="[6]{1}[0]{1}-[1]{1}[0-9]{1}-[0-9]{7}" required class="textfield"><br>
-                    <span class="error-message"></span>
-                </div>
-
-                <div class="form_group">
-                    <label for="password">Password</label><br>
-                    <input type="password" name="password" id="password" placeholder="6 - 8 Characters" required class="textfield" minlength="6"><br>
-                    <span class="error-message"></span>
-                </div>
-
-                <div class="form_group">
-                    <label for="confirmPassword">Confirm Password</label><br>
-                    <input type="password" name="confirmPassword" id="confirmPassword" placeholder="Re-enter your password" required class="textfield" minlength="6"><br>
-                    <span class="error-message"></span>
-                </div>
-
-                <br>
-				<input type="submit" name="submit" value="Create Account" class="submit_button">
-			</form>
-			<div class="direct">
-				<p>Already a member? <a href="login.php">Log in</a></p>
-			</div>				
-		</div>
-
-	</div>
-
-</body>
-</html>
