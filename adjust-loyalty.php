@@ -25,6 +25,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     ]);
     exit;
 }
+// Verify CSRF token before changing loyalty points
+$csrfToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+
+if (
+    !is_string($csrfToken) ||
+    empty($_SESSION['csrf_token']) ||
+    !hash_equals($_SESSION['csrf_token'], $csrfToken)
+) {
+    http_response_code(403);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "Invalid security token."
+    ]);
+
+    exit;
+}
 
 require_once 'db.php';
 
