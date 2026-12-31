@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Roast & Run - Account</title>
+	<script src="js/validation.js"></script>
+	<link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+	<image src="assets/coffee.png" class="background_img">
+
+	<div class="form_style" id="loginSection">
+		<form method="post" action="auth/login.php" name="loginForm" enctype="multipart/form-data" onsubmit="return validateForm(this, 'login');" novalidate>
+			<p class="title">Log in to Roast & Run</p>
+			<p class="subtitle">Pick up where you left off - and save on this order</p>
+
+			<div class="form-group">
+				<label for="email">Email Address</label><br>
+				<input type="email" name="email" id="email" placeholder="you@example.com" required class="textfield"><br>
+				<span class="error-message"></span>
+			</div>
+
+			<div class="form_group">
+				<label for="password">Password</label><br>
+				<input type="password" name="password" id="password" placeholder="At least 8 characters" required class="textfield"><br>
+				<span class="error-message"></span>
+			</div>
+
+			<br>
+			<input type="submit" name="login" value="Log In" class="submit_button">
+		</form>	
+		<div class="direct">
+			<p>New to Roast & Run? <a href="#" data-switch="signup">Register free</a></p>
+		</div>			
+	</div>
+
+    <div class="form_style is-hidden" id="signupSection">
+        <form method="post" action="auth/signup.php" name="signupForm" enctype="multipart/form-data" onsubmit="return validateForm(this, 'signup');" novalidate>
+            <p class="title">Create Your Account</p>
+            <p class="subtitle">It's free, quick, and makes every cup more rewarding</p>
+            
+            <div class="form_group">
+                <label for="fullName">Full Name</label><br>
+                <input type="text" name="fullName" id="fullName" placeholder="e.g. Aina Rahman" required class="textfield"><br>
+                <span class="error-message"></span>
+            </div>
+
+            <div class="form_group">
+                <label for="email">Email Address</label><br>
+                <input type="email" name="email" id="email" placeholder="you@example.com" required class="textfield"><br>
+                <span class="error-message"></span>
+            </div>
+
+            <div class="form_group">
+                <label for="tel">Telephone</label><br>
+                <input type="tel" name="telephone" id="tel" placeholder="60-10-1234567" pattern="[6]{1}[0]{1}-[1]{1}[0-9]{1}-[0-9]{7}" required class="textfield"><br>
+                <span class="error-message"></span>
+            </div>
+
+            <div class="form_group">
+                <label for="password">Password</label><br>
+                <input type="password" name="password" id="password" placeholder="6 - 8 Characters" required class="textfield" minlength="6"><br>
+                <span class="error-message"></span>
+            </div>
+
+            <div class="form_group">
+                <label for="confirmPassword">Confirm Password</label><br>
+                <input type="password" name="confirmPassword" id="confirmPassword" placeholder="Re-enter your password" required class="textfield" minlength="6"><br>
+                <span class="error-message"></span>
+            </div>
+
+            <br>
+            <input type="submit" name="submit" value="Create Account" class="submit_button">
+        </form>
+        <div class="direct">
+            <p>Already a member? <a href="#" data-switch="login">Log in</a></p>
+        </div>				
+    </div>
+
+    <script src="js/auth_navigate.js"></script>
+</body>
+</html>

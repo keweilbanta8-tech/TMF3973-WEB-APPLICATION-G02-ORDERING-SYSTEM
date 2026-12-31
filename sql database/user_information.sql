@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXIST roast_and_run_db;
+USE roast_and_run_db;
+
+CREATE TABLE IF NOT EXIST user_information (
+	userId INT AUTO_INCREMENT PRIMARY KEY,
+	Full_Name VARCHAR(255) NOT NULL,
+	Email VARCHAR(255) NOT NULL,
+	Phone_Number VARCHAR(255) NOT NULL,
+	Password VARCHAR(255) NOT NULL,
+	Role VARCHAR(255) NOT NULL
+);

@@ -1,0 +1,91 @@
+.is-hidden {
+    display: none;
+}
+
+.background_img {
+    position: absolute;
+    width: 40%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 80%;
+    border-radius: 15px;
+    bottom: 1px;
+}
+
+.form_style {
+    position: absolute;
+    padding-left: 50%;
+}
+
+.title {
+    font-size: 50px;
+    margin-bottom: 0;
+    margin-top: 10px;
+}
+
+.subtitle {
+    margin-top: 0;
+    margin-bottom: 10%;
+    font-size: 16px;
+}
+
+label {
+    display: block;
+    font-size: medium;
+    font-weight: 500;
+    margin-top: 20px;
+}
+
+form {
+    display: block;
+}
+
+.textfield {
+    margin-top: -10px;
+    padding: 15px;
+    border-radius: 10px;
+    width: 120%;
+    border: 1px solid rgb(136, 136, 136);
+    background-color: rgb(255, 250, 245);
+}
+
+.submit_button {
+    width: 128%;
+    padding: 15px;
+    font-size: medium;
+    color: white;
+    background-color: rgb(117, 27, 0);
+    border-radius: 30px;
+    transition-duration:  0.4s;
+}
+
+.submit_button:hover {
+    background-color: rgb(165, 38, 0);
+}
+
+.direct {
+    margin-left: 40%;
+}
+
+.direct a {
+    color: rgb(117, 27, 0);
+    text-decoration: none;
+}
+
+.direct a:hover {
+    text-decoration: underline;
+}
+
+.error-message {
+    display: block;
+    color: red;
+    margin-top: 10px;
+}
+
+/* input:user-invalid {
+    border-color: red;
+} */
+
+.form_style:not(.is-hidden) input.field-error {
+    border-color: red;
+}
