@@ -1,5 +1,5 @@
 <?php
-require "db.php";
+require_once "../config/db.php";
 
 if(isset($_POST['submit'])) {
     $fullName = $_POST['fullName'];

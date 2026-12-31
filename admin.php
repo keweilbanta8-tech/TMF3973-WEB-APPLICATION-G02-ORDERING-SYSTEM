@@ -1,11 +1,6 @@
 <?php
 session_start();
-
-// Kick out anyone who is not logged in OR is not an admin, so use this on the page that require login
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    header("Location: auth.html");
-    exit;
-}
+require_once 'auth/staff_auth.php'
 ?>
 
 <!DOCTYPE html>

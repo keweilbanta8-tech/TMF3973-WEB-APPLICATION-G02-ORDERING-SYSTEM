@@ -1,6 +1,6 @@
 <?php
 session_start();
-require "db.php";
+require_once "../config/db.php";
 
 if(isset($_POST['login'])) {
     $email = $_POST['email'];
@@ -27,10 +27,10 @@ if(isset($_POST['login'])) {
 		$_SESSION['user_id'] = $row["userId"];
 
 		if ($row['Role'] === "admin") {
-			header("location:admin.php");
+			header("location:../admin.php");
 		}
 		else if ($row["Role"] === "member") {
-			header("location:member.php");
+			header("location:../member.php");
 		}
         
         exit();

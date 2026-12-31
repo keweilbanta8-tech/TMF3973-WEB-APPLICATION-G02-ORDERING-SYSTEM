@@ -2,14 +2,14 @@
 <html>
 <head>
 	<title>Roast & Run - Account</title>
-	<script src="validation.js"></script>
-	<link rel="stylesheet" href="auth.css">
+	<script src="js/validation.js"></script>
+	<link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
 	<image src="assets/coffee.png" class="background_img">
 
 	<div class="form_style" id="loginSection">
-		<form method="post" action="login.php" name="loginForm" enctype="multipart/form-data" onsubmit="return validateForm(this, 'login');" novalidate>
+		<form method="post" action="auth/login.php" name="loginForm" enctype="multipart/form-data" onsubmit="return validateForm(this, 'login');" novalidate>
 			<p class="title">Log in to Roast & Run</p>
 			<p class="subtitle">Pick up where you left off - and save on this order</p>
 
@@ -34,7 +34,7 @@
 	</div>
 
     <div class="form_style is-hidden" id="signupSection">
-        <form method="post" action="signup.php" name="signupForm" enctype="multipart/form-data" onsubmit="return validateForm(this, 'signup');" novalidate>
+        <form method="post" action="auth/signup.php" name="signupForm" enctype="multipart/form-data" onsubmit="return validateForm(this, 'signup');" novalidate>
             <p class="title">Create Your Account</p>
             <p class="subtitle">It's free, quick, and makes every cup more rewarding</p>
             
@@ -76,6 +76,6 @@
         </div>				
     </div>
 
-    <script src="auth_navigate.js"></script>
+    <script src="js/auth_navigate.js"></script>
 </body>
 </html>
