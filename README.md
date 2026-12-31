@@ -10,4 +10,4 @@ In your php file, require member_auth.php or staff_auth.php to check whether a u
 SQL database are all inside the sql database folder
 
 ## How to use (for local)
-Put this in your xampp/htdocs/your_folder_name, then launch the auth.html in your browser by typing localhost/your_folder_name/auth.html
+Put this in your xampp/htdocs/your_folder_name, then launch the auth.html in your browser by typing localhost/your_folder_name/index.html
