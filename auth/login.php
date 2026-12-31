@@ -27,7 +27,7 @@ if(isset($_POST['login'])) {
 		$_SESSION['user_id'] = $row["userId"];
 
 		if ($row['Role'] === "admin") {
-			header("location:../admin.php");
+			header("location:../staff/order-management.php");
 		}
 		else if ($row["Role"] === "member") {
 			header("location:../member.php");

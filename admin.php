@@ -1,4 +1,5 @@
 <?php
+// Example page, delete after everything done
 session_start();
 require_once 'auth/staff_auth.php'
 ?>
