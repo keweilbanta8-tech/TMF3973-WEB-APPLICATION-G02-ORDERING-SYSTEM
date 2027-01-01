@@ -221,6 +221,8 @@ if (isset($_GET['success'])) {
     >
 
     <title>Order Management | Roast & Run</title>
+    <link rel="stylesheet" href="css/staff-navigation.css">
+    <script src="js/staff-navigation.js" defer></script>
 
     <style>
 
@@ -545,8 +547,9 @@ if (isset($_GET['success'])) {
 
 <nav class="staff-nav">
     <a href="order-management.php">Order Dashboard</a>
-    <a href="staff-loyalty.html#customers">Customer Records</a>
-    <a href="staff-loyalty.html#rewards">Rewards Management</a>
+    <a href="staff-menu-promotion.html">Menu &amp; Promotions</a>
+    <a href="staff-loyalty.html">Customer Record &amp; Rewards Management</a>
+    <button type="button" class="staff-logout-button">Logout</button>
 </nav>
 
 <main class="dashboard">

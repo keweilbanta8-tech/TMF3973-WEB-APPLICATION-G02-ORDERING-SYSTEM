@@ -117,6 +117,9 @@ if (!$orderId) {
     <main class="orders-main" aria-labelledby="order-detail-title">
         <div class="orders-container">
             <a href="orders.php" class="back-link-btn">← Back to all orders</a>
+            <?php if ($order && !$loadError): ?>
+                <a href="receipt.php?id=<?= (int)$orderId ?>" class="back-link-btn">View receipt &amp; points →</a>
+            <?php endif; ?>
             <header class="orders-heading">
                 <p class="section-eyebrow">Your order</p>
                 <h1 class="section-heading" id="order-detail-title">Order Details</h1>

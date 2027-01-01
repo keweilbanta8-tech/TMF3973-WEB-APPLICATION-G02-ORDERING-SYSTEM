@@ -1,4 +1,3 @@
-
 <?php
 /**
  * UI-08: Order Management
@@ -7,11 +6,19 @@
 
 require_once '../auth/staff_auth.php';
 require_once '../config/db.php';
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 // Only accept POST requests.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit('Method not allowed.');
+}
+
+// Only a payment form opened by the signed-in staff member may record payment.
+$token = $_POST['csrf'] ?? '';
+if (!is_string($token) || empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
+    http_response_code(403);
+    exit('Please reload the order details page and try again.');
 }
 
 // Validate the submitted order ID.
@@ -35,6 +42,8 @@ try {
     // Retrieve and lock the selected order.
     $selectSql = "
         SELECT
+            customer_id,
+            total_amount,
             order_status,
             payment_method,
             payment_status
@@ -112,6 +121,33 @@ try {
 
     $updateStmt->close();
 
+    // Whole ringgit only: the exact decimal string 17.90 becomes 17 points.
+    $points = (int)explode('.', (string)$order['total_amount'])[0];
+    if ($points > 0) {
+        $customerId = (int)$order['customer_id'];
+        $stmt = $conn->prepare('INSERT INTO loyalty_accounts (userId) VALUES (?) ON DUPLICATE KEY UPDATE userId = userId');
+        $stmt->bind_param('i', $customerId);
+        $stmt->execute();
+        $stmt->close();
+
+        $stmt = $conn->prepare('SELECT loyalty_id FROM loyalty_accounts WHERE userId = ? FOR UPDATE');
+        $stmt->bind_param('i', $customerId);
+        $stmt->execute();
+        $loyaltyId = (int)$stmt->get_result()->fetch_assoc()['loyalty_id'];
+        $stmt->close();
+
+        $reason = 'Paid order #' . $orderId . ' (RM1 = 1 point)';
+        $stmt = $conn->prepare('INSERT INTO loyalty_transactions (loyalty_id, points_change, reason, adjusted_by, order_id) VALUES (?, ?, ?, ?, ?)');
+        $stmt->bind_param('iisii', $loyaltyId, $points, $reason, $staffId, $orderId);
+        $stmt->execute();
+        $stmt->close();
+
+        $stmt = $conn->prepare('UPDATE loyalty_accounts SET points_balance = points_balance + ? WHERE loyalty_id = ?');
+        $stmt->bind_param('ii', $points, $loyaltyId);
+        $stmt->execute();
+        $stmt->close();
+    }
+
     // Save the database changes.
     $conn->commit();
 
@@ -124,7 +160,7 @@ try {
 
     exit;
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
 
     // Undo changes if an error occurs.
     $conn->rollback();

@@ -24,6 +24,19 @@
         <?php foreach ($items as $item): ?><tr><td><?= cartEscape($item['product_name']) ?></td><td><?= cartMoney(cartPriceCents($item['unit_price'])) ?></td><td><?= (int)$item['quantity'] ?></td><td><?= cartMoney(cartPriceCents($item['subtotal'])) ?></td></tr><?php endforeach; ?>
     </tbody></table></div>
     <div class="total"><span>Total<br>Tax included</span><strong><?= cartMoney(cartPriceCents($receipt['total_amount'])) ?></strong></div>
+    <?php if ($receipt['earned_points'] !== null): ?>
+        <div class="line"><span>Points earned on this order</span><b>+<?= (int)$receipt['earned_points'] ?> pts</b></div>
+    <?php elseif ($receipt['order_status'] === 'Cancelled'): ?>
+        <p class="note">Cancelled orders do not earn loyalty points.</p>
+    <?php elseif ($receipt['payment_status'] === 'Unpaid'): ?>
+        <div class="line"><span>Estimated points after payment</span><b><?= $estimatedPoints ?> pts</b></div>
+        <p class="note">Points will be added when staff confirm your payment. RM1 spent earns 1 point; RM17.90 earns 17 points.</p>
+    <?php elseif ($estimatedPoints === 0): ?>
+        <div class="line"><span>Points earned on this order</span><b>0 pts</b></div>
+    <?php else: ?>
+        <p class="note">No loyalty points are recorded for this order.</p>
+    <?php endif; ?>
+    <div class="line"><span>Current loyalty balance</span><b><?= $pointsBalance ?> pts</b></div>
     <?php if ($receipt['payment_status'] === 'Unpaid'): ?><p class="note">Payment is collected at the counter during pickup.</p><?php endif; ?>
     <button class="primary no-print" type="button" onclick="window.print()">Print receipt</button>
     <a class="primary no-print" href="orders.php">View my orders</a>

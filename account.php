@@ -6,7 +6,7 @@ if (($_GET['tab'] ?? '') === 'orders') {
 }
 require_once __DIR__ . '/auth/member_auth.php';
 require_once __DIR__ . '/config/db.php';
-$stmt = $conn->prepare('SELECT Full_Name, Email, Phone_Number FROM user_information WHERE userId=?');
+$stmt = $conn->prepare('SELECT u.Full_Name, u.Email, u.Phone_Number, l.membership_status, l.points_balance FROM user_information u LEFT JOIN loyalty_accounts l ON l.userId=u.userId WHERE u.userId=?');
 $stmt->bind_param('i', $current_member_id);
 $stmt->execute();
 $row = $stmt->get_result()->fetch_assoc();
@@ -19,6 +19,12 @@ if (!$row) {
 function accountEscape($value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+$pointsBalance = (int)($row['points_balance'] ?? 0);
+$stmt = $conn->prepare('SELECT t.created_at,t.points_change,t.reason,t.order_id FROM loyalty_transactions t JOIN loyalty_accounts l ON l.loyalty_id=t.loyalty_id WHERE l.userId=? ORDER BY t.created_at DESC,t.transaction_id DESC');
+$stmt->bind_param('i', $current_member_id);
+$stmt->execute();
+$loyaltyHistory = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
 if (empty($_SESSION['account_csrf']) || !is_string($_SESSION['account_csrf'])) {
     $_SESSION['account_csrf'] = bin2hex(random_bytes(32));
 }
@@ -110,26 +116,20 @@ $accountStatusClasses = ['Pending'=>'badge-pending','Preparing'=>'badge-pending'
             <div class="summary-grid">
                 <div class="card status-card">
                     <p class="card-label">Membership Status</p>
-                    <!-- PHP: echo $member['membership_status'] -->
-                    <p class="big-value">Gold Member</p>
+                    <p class="big-value"><?= accountEscape($row['membership_status'] ?? 'Member') ?></p>
                     <p class="card-note">Enjoy Member Price (MP) on every drink.</p>
                 </div>
 
                 <div class="card">
                     <p class="card-label">Current Loyalty Balance</p>
-                    <!-- PHP: echo $member['loyalty_points'] -->
-                    <p class="big-value points-color">175 pts</p>
-                    <p class="card-note">Points are added only after an order is marked Completed.</p>
+                    <p class="big-value points-color"><?= $pointsBalance ?> pts</p>
+                    <p class="card-note">Points are added after staff confirm your payment.</p>
                 </div>
 
                 <div class="card">
-                    <p class="card-label">Next Reward Milestone</p>
-                    <h3 class="milestone-heading">75 pts away from Free Drink &amp; Pastry</h3>
-                    <div class="progress-track">
-                        <!-- PHP: set width percentage based on ($points / 250) * 100 -->
-                        <div class="progress-bar" style="width: 70%;"></div>
-                    </div>
-                    <p class="card-note">175 / 250 pts collected</p>
+                    <p class="card-label">Earning Rate</p>
+                    <h3 class="milestone-heading">RM1 spent = 1 point</h3>
+                    <p class="card-note">Whole ringgit only: RM17.90 earns 17 points after payment.</p>
                 </div>
             </div>
 
@@ -248,7 +248,7 @@ $accountStatusClasses = ['Pending'=>'badge-pending','Preparing'=>'badge-pending'
                     <div class="table-header-row">
                         <div>
                             <h2 class="section-title">Loyalty History</h2>
-                            <p class="section-desc">Track points earned from completed orders and redeemed rewards.</p>
+                            <p class="section-desc">Track points earned from paid orders and other points adjustments.</p>
                         </div>
                         <div class="filter-buttons">
                             <button type="button" class="filter-btn active" onclick="filterHistory('all', this)">All</button>
@@ -268,31 +268,17 @@ $accountStatusClasses = ['Pending'=>'badge-pending','Preparing'=>'badge-pending'
                                 </tr>
                             </thead>
                             <tbody id="historyTableBody">
-                                <!-- PHP: Loop loyalty_history rows here -->
-                                <tr data-type="earned">
-                                    <td>16 Dec 2026</td>
-                                    <td>Completed order (2 drinks)</td>
-                                    <td>ORD-1042</td>
-                                    <td class="pts-earned">+20 pts</td>
-                                </tr>
-                                <tr data-type="redeemed">
-                                    <td>14 Dec 2026</td>
-                                    <td>Redeemed: RM 5 Off Any Drink</td>
-                                    <td>-</td>
-                                    <td class="pts-redeemed">-80 pts</td>
-                                </tr>
-                                <tr data-type="earned">
-                                    <td>11 Dec 2026</td>
-                                    <td>Completed order (1 drink)</td>
-                                    <td>ORD-1029</td>
-                                    <td class="pts-earned">+10 pts</td>
-                                </tr>
-                                <tr data-type="earned">
-                                    <td>08 Dec 2026</td>
-                                    <td>Completed order (3 drinks)</td>
-                                    <td>ORD-1015</td>
-                                    <td class="pts-earned">+30 pts</td>
-                                </tr>
+                                <?php if (!$loyaltyHistory): ?>
+                                    <tr><td colspan="4">No loyalty activity yet.</td></tr>
+                                <?php endif; ?>
+                                <?php foreach ($loyaltyHistory as $entry): ?>
+                                    <tr data-type="<?= (int)$entry['points_change'] > 0 ? 'earned' : 'redeemed' ?>">
+                                        <td><?= accountEscape($entry['created_at']) ?></td>
+                                        <td><?= accountEscape($entry['reason']) ?></td>
+                                        <td><?php if ($entry['order_id'] !== null): ?><a href="member/order-detail.php?id=<?= (int)$entry['order_id'] ?>">#<?= (int)$entry['order_id'] ?></a><?php else: ?>—<?php endif; ?></td>
+                                        <td class="<?= (int)$entry['points_change'] > 0 ? 'pts-earned' : 'pts-redeemed' ?>"><?= (int)$entry['points_change'] > 0 ? '+' : '' ?><?= (int)$entry['points_change'] ?> pts</td>
+                                    </tr>
+                                <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>

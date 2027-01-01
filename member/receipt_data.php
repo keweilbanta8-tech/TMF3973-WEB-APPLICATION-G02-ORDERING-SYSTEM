@@ -8,9 +8,12 @@ if (!$orderId) {
     exit('Invalid receipt request.');
 }
 $stmt = $conn->prepare(
-    'SELECT o.order_id,o.created_at,o.payment_method,o.payment_status,
+    'SELECT o.order_id,o.created_at,o.payment_method,o.payment_status,o.order_status,
+            o.total_amount AS order_total,l.points_balance,t.points_change AS earned_points,
             r.receipt_id,r.receipt_number,r.issued_at,r.customer_name,r.customer_email,r.total_amount
      FROM orders o JOIN receipts r ON r.order_id=o.order_id
+     LEFT JOIN loyalty_accounts l ON l.userId=o.customer_id
+     LEFT JOIN loyalty_transactions t ON t.order_id=o.order_id AND t.loyalty_id=l.loyalty_id
      WHERE o.order_id=? AND o.customer_id=?'
 );
 $stmt->bind_param('ii', $orderId, $current_member_id);
@@ -21,6 +24,8 @@ if (!$receipt) {
     http_response_code(404);
     exit('Receipt not found.');
 }
+$estimatedPoints = (int)explode('.', (string)$receipt['order_total'])[0];
+$pointsBalance = (int)($receipt['points_balance'] ?? 0);
 $stmt = $conn->prepare('SELECT product_name,quantity,unit_price,subtotal FROM order_items WHERE order_id=? ORDER BY order_item_id');
 $stmt->bind_param('i', $orderId);
 $stmt->execute();

@@ -1,5 +1,6 @@
 <?php
 require_once "../config/db.php";
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 if(isset($_POST['submit'])) {
     $fullName = is_string($_POST['fullName'] ?? null) ? trim($_POST['fullName']) : '';
@@ -48,21 +49,26 @@ if(isset($_POST['submit'])) {
         validationError("This email had been registered. Please try another Email.");
     }
 
-    $stmt = $conn->prepare("INSERT INTO user_information (Full_Name, Email, Phone_Number, Password, Role) VALUES (?, ?, ?, ?, ?)");
+    try {
+        // Save the member and their zero-point account together.
+        $conn->begin_transaction();
+        $stmt = $conn->prepare("INSERT INTO user_information (Full_Name, Email, Phone_Number, Password, Role) VALUES (?, ?, ?, ?, ?)");
+        $stmt->bind_param("sssss", $fullName, $email, $tel, $passwordHash, $role);
+        $stmt->execute();
+        $userId = (int)$conn->insert_id;
+        $stmt->close();
 
-    if (!$stmt) {
-        die("Prepare failed: " . $conn->error);
-    }
-
-    $stmt->bind_param("sssss", $fullName, $email, $tel, $passwordHash, $role);
-
-    if ($stmt->execute()) {
+        $stmt = $conn->prepare("INSERT INTO loyalty_accounts (userId) VALUES (?)");
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $stmt->close();
+        $conn->commit();
         echo "<script>alert('Registered successful');window.location.href='../auth.html';</script>";
-    } else {
-        die("Could not execute the insert query: " . $stmt->error);
+    } catch (Throwable $error) {
+        $conn->rollback();
+        error_log('Member registration failed: ' . $error->getMessage());
+        validationError("Registration could not be completed. Please try again.");
     }
-
-    $stmt->close();
 }
 
 function specialCharacters($string) {

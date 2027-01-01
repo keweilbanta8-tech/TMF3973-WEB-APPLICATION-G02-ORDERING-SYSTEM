@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Staff Loyalty Management | Roast & Run</title>
+<link rel="stylesheet" href="css/staff-navigation.css">
+<script src="js/staff-navigation.js" defer></script>
 
 <style>
 * {
@@ -132,8 +134,9 @@ th {
 
 <nav>
     <a href="order-management.php">Order Dashboard</a>
-    <a href="#customers">Customer Records</a>
-    <a href="#rewards">Rewards Management</a>
+    <a href="staff-menu-promotion.html">Menu &amp; Promotions</a>
+    <a href="staff-loyalty.html">Customer Record &amp; Rewards Management</a>
+    <button type="button" class="staff-logout-button">Logout</button>
 </nav>
 
 <main class="container">
@@ -252,8 +255,16 @@ let customers = [];
 async function loadCustomers() {
     try {
         const response = await fetch("staff-loyalty.php", {
-            credentials: "same-origin"
+            credentials: "same-origin",
+            cache: "no-store"
         });
+
+        if (response.status === 403) {
+            document.getElementById("noResults").hidden = false;
+            document.getElementById("noResults").textContent =
+                "Please log in with an administrator account to view customer records. A customer account cannot access Staff data.";
+            return;
+        }
 
         if (!response.ok) {
             throw new Error("Unable to load customer records.");
@@ -446,8 +457,14 @@ const rewardsTable = document.getElementById("rewardsTable");
 async function loadRewards() {
     try {
         const response = await fetch("manage-rewards.php", {
-            credentials: "same-origin"
+            credentials: "same-origin",
+            cache: "no-store"
         });
+
+        if (response.status === 403) {
+            rewardMessage.textContent = "Please log in with an administrator account to view rewards.";
+            return;
+        }
 
         if (!response.ok) {
             throw new Error("Unable to load rewards.");
@@ -628,6 +645,7 @@ document.getElementById("cancelRewardBtn").addEventListener("click", () => {
 });    
     
 loadCustomers();
+loadRewards();
 </script>
 
 </body>

@@ -27,29 +27,6 @@ CREATE TABLE IF NOT EXISTS loyalty_accounts (
         CHECK (points_balance >= 0)
 );
 
--- 2. Loyalty transaction history
-CREATE TABLE IF NOT EXISTS loyalty_transactions (
-    transaction_id INT AUTO_INCREMENT PRIMARY KEY,
-    loyalty_id INT NOT NULL,
-    points_change INT NOT NULL,
-    reason VARCHAR(255) NOT NULL,
-    adjusted_by INT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT fk_transaction_loyalty
-        FOREIGN KEY (loyalty_id)
-        REFERENCES loyalty_accounts(loyalty_id)
-        ON DELETE RESTRICT,
-
-    CONSTRAINT fk_transaction_staff
-        FOREIGN KEY (adjusted_by)
-        REFERENCES user_information(userId)
-        ON DELETE SET NULL,
-
-    CONSTRAINT chk_points_change
-        CHECK (points_change <> 0)
-);
-
 -- 3. Available loyalty rewards
 CREATE TABLE IF NOT EXISTS loyalty_rewards (
     reward_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -58,10 +35,18 @@ CREATE TABLE IF NOT EXISTS loyalty_rewards (
     points_required INT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    discount_value INT NOT NULL,
 
     CONSTRAINT chk_reward_points
         CHECK (points_required > 0)
 );
+
+INSERT INTO loyalty_rewards
+    (reward_name, description, points_required, discount_value)
+VALUES
+    ('5% off', '5% Discount on the next pickup order', 100, 5),
+    ('10% off', '10% Discount on the next pickup order', 150, 10),
+    ('20% off', '20% Discount on the next pickup order', 200, 20);
 
 CREATE TABLE IF NOT EXISTS menu_items (
  item_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -267,8 +252,26 @@ CREATE TABLE IF NOT EXISTS orders (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- RECEIPTS TABLE
+-- Loyalty history is created after orders so its order reference can be checked.
+CREATE TABLE IF NOT EXISTS loyalty_transactions (
+    transaction_id INT AUTO_INCREMENT PRIMARY KEY,
+    loyalty_id INT NOT NULL,
+    points_change INT NOT NULL,
+    reason VARCHAR(255) NOT NULL,
+    adjusted_by INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    order_id INT NULL,
+    CONSTRAINT fk_transaction_loyalty FOREIGN KEY (loyalty_id)
+        REFERENCES loyalty_accounts(loyalty_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_transaction_staff FOREIGN KEY (adjusted_by)
+        REFERENCES user_information(userId) ON DELETE SET NULL,
+    CONSTRAINT fk_loyalty_transaction_order FOREIGN KEY (order_id)
+        REFERENCES orders(order_id) ON DELETE RESTRICT,
+    CONSTRAINT uq_loyalty_transaction_order UNIQUE (order_id),
+    CONSTRAINT chk_points_change CHECK (points_change <> 0)
+);
 
+-- RECEIPTS TABLE
 CREATE TABLE IF NOT EXISTS receipts (
     receipt_id INT AUTO_INCREMENT PRIMARY KEY,
     order_id INT NOT NULL,

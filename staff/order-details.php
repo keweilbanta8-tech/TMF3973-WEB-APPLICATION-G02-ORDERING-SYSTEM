@@ -8,6 +8,10 @@
 require_once '../auth/staff_auth.php';
 require_once '../config/db.php';
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 function escapeHTML($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -795,10 +799,11 @@ $canReceivePayment = (
         <?php if ($canReceivePayment): ?>
 
             <form
-                action="mark-payment-received.php"
+                action="mark-payment-receipt.php"
                 method="POST"
                 class="action-form payment-received-form"
             >
+                <input type="hidden" name="csrf" value="<?= escapeHTML($_SESSION['csrf_token']) ?>">
 
                 <input
                     type="hidden"

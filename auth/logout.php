@@ -7,7 +7,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Please use Log Out on your account page.');
 }
 $token = $_POST['csrf'] ?? '';
-if (!is_string($token) || empty($_SESSION['account_csrf']) || !hash_equals($_SESSION['account_csrf'], $token)) {
+$accountTokenValid = is_string($token) && !empty($_SESSION['account_csrf'])
+    && hash_equals($_SESSION['account_csrf'], $token);
+$staffTokenValid = is_string($token) && isset($_SESSION['user_id'])
+    && ($_SESSION['role'] ?? '') === 'admin' && !empty($_SESSION['csrf_token'])
+    && hash_equals($_SESSION['csrf_token'], $token);
+if (!$accountTokenValid && !$staffTokenValid) {
     http_response_code(403);
     exit('This request has expired. Reload your account page and try again.');
 }
