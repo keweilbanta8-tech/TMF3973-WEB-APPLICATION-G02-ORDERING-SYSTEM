@@ -237,14 +237,33 @@ if (isset($_GET['success'])) {
         }
 
         .header {
-            background: #4b3027;
-            color: #ffffff;
-            padding: 20px 35px;
-        }
+    background: #38271f;
+    color: #ffffff;
+    padding: 20px;
+}
 
-        .header h1 {
-            font-size: 23px;
-        }
+.header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.staff-nav {
+    background: #5b4030;
+    padding: 12px 20px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.staff-nav a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.staff-nav a:hover {
+    text-decoration: underline;
+}
 
         .header p {
             color: #e6d8ce;
@@ -521,11 +540,14 @@ if (isset($_GET['success'])) {
 <body>
 
 <header class="header">
-
-    <h1>Roast & Run</h1>
-    <p>Staff Order Management</p>
-
+    <h1>Roast & Run | Staff Dashboard</h1>
 </header>
+
+<nav class="staff-nav">
+    <a href="order-management.php">Order Dashboard</a>
+    <a href="staff-loyalty.html#customers">Customer Records</a>
+    <a href="staff-loyalty.html#rewards">Rewards Management</a>
+</nav>
 
 <main class="dashboard">
 
@@ -639,7 +661,7 @@ if (isset($_GET['success'])) {
                 </button>
 
                 <a
-                    href="management.php"
+                    href="order-management.php"
                     class="button button-secondary"
                 >
                     Clear Filters

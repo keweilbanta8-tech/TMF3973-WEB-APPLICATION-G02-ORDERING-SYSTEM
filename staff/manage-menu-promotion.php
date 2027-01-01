@@ -14,7 +14,7 @@ if ($method === 'POST') {
         reply(403, ['success'=>false,'message'=>'Invalid security token.']);
     }
 }
-require_once 'db.php';
+require_once __DIR__ . '/../config/db.php';
 function validId($v) {
     if ($v === null || $v === '') return null;
     $id = filter_var($v, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);

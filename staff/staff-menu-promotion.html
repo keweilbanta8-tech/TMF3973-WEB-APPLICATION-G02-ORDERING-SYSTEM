@@ -3,8 +3,15 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f5f0;color:#30251e;font:16px Arial,sans-serif}header{background:#38271f;color:white;padding:20px}h1{margin:0;font-size:24px}nav{background:#5b4030;padding:12px 20px;display:flex;gap:20px;flex-wrap:wrap}nav a{color:white;text-decoration:none}main{max-width:1200px;margin:30px auto;padding:0 20px}.card{background:white;border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:0 3px 12px #00000012}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-weight:bold;margin:10px 0}input,select,textarea{display:block;width:100%;padding:11px;border:1px solid #aaa;border-radius:6px;margin-top:6px;font:inherit}textarea{min-height:75px}button{background:#795548;color:white;border:0;border-radius:6px;padding:10px 16px;margin:8px 8px 8px 0;cursor:pointer}button:hover{background:#5d4037}button:disabled{opacity:.5;cursor:wait}.secondary{background:#666}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;border-bottom:1px solid #ddd;padding:12px}th{background:#eee6df}.status{min-height:1.4em;font-weight:bold}.tabs{display:flex;gap:8px}.tabs button[aria-selected=true]{background:#38271f}@media(max-width:600px){main{margin:15px auto}.card{padding:16px}}
 </style></head><body>
-<header><h1>Roast & Run | Staff Dashboard</h1></header>
-<nav><a href="staff-menu-promotion.html">Menu & Promotions</a><a href="staff-loyalty.html">Customer Loyalty & Rewards</a></nav>
+<header>
+    <h1>Roast & Run | Staff Dashboard</h1>
+</header>
+
+<nav>
+    <a href="order-management.php">Order Dashboard</a>
+    <a href="staff-loyalty.html#customers">Customer Records</a>
+    <a href="staff-loyalty.html#rewards">Rewards Management</a>
+</nav>
 <main><div class="tabs" role="tablist" aria-label="Management sections"><button id="menuTab" type="button" aria-selected="true">Menu Management</button><button id="promotionTab" type="button" aria-selected="false">Promotion Management</button></div>
 <section id="menuSection" aria-labelledby="menuHeading"><div class="card"><h2 id="menuHeading">Edit Menu</h2><p>Add or update items. Unavailable items remain in the database.</p>
 <form id="menuForm"><input type="hidden" id="menuId"><div class="grid"><label>Item Name *<input id="menuName" maxlength="150" required></label><label>Category *<input id="menuCategory" maxlength="80" required></label><label>Price (RM) *<input id="menuPrice" type="number" min="0" max="99999.99" step="0.01" required></label><label>Availability<select id="menuActive"><option value="1">Available</option><option value="0">Unavailable</option></select></label></div><label>Description<textarea id="menuDescription" maxlength="2000"></textarea></label><button type="submit">Save Menu Item</button><button type="button" class="secondary" id="menuCancel">Clear / Cancel Edit</button></form><p class="status" id="menuMessage" role="status"></p></div>

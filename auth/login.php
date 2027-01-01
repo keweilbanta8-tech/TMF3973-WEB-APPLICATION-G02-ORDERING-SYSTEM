@@ -30,8 +30,8 @@ if(isset($_POST['login'])) {
 			header("location:../staff/order-management.php");
 		}
 		else if ($row["Role"] === "member") {
-			header("location:../member.php");
-		}
+    header("Location: ../index.html");
+}
         
         exit();
     }
