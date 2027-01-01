@@ -43,7 +43,7 @@ if(isset($_POST['login'])) {
 
 <?php
 function validationError($message) {
-    echo "<script>alert('$message');window.location.href='./auth.html';</script>";
+    echo "<script>alert('$message');window.location.href='../auth.html';</script>";
     exit;
 }
 ?>

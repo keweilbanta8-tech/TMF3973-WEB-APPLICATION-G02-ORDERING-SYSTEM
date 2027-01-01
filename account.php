@@ -315,21 +315,33 @@ require_once 'auth/member_auth.php';
                 <p class="section-desc">Update your name, phone number, or password.</p>
 
                 <!-- PHP: Handle POST request in update_profile.php -->
-                <form action="update_profile.php" method="POST" class="card profile-box">
+                <?php
+                    $stmt = $conn->prepare("SELECT Full_Name, Email, Phone_Number FROM user_information WHERE userId = ?");
+                    if (!$stmt) {
+                        die("Prepare failed: " . $conn->error);
+                    }
+
+                    $stmt->bind_param("s", $_SESSION['user_id']);
+                    $stmt->execute();
+                    $result = $stmt->get_result();
+                    $row = $result->fetch_assoc();
+                    $stmt->close();                    
+                ?>
+                <form action="member/update_profile.php" method="POST" class="card profile-box">
                     <div class="form-group">
                         <label for="full_name">Full Name *</label>
-                        <input type="text" id="full_name" name="full_name" value="Aina Rahman" required>
+                        <input type="text" id="full_name" name="full_name" value="<?php echo "$row[Full_Name]"?>" required>
                     </div>
 
                     <div class="form-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" name="email" value="aina@example.com" readonly>
+                        <input type="email" id="email" name="email" value="<?php echo "$row[Email]"?>" readonly>
                         <span class="help-text">Email editing is not allowed.</span>
                     </div>
 
                     <div class="form-group">
                         <label for="phone">Phone Number *</label>
-                        <input type="tel" id="phone" name="phone" value="+60 12 345 6789" required>
+                        <input type="tel" id="phone" name="phone" value="<?php echo "$row[Phone_Number]"?>" required>
                     </div>
 
                     <div class="form-group">
@@ -344,8 +356,8 @@ require_once 'auth/member_auth.php';
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" class="btn-primary">Save Changes</button>
-                        <a href="logout.php" class="btn-secondary">Log Out</a>
+                        <button type="submit" name="submit" class="btn-primary">Save Changes</button>
+                        <a href="auth/logout.php" class="btn-secondary">Log Out</a>
                     </div>
                 </form>
             </section>

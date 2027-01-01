@@ -17,7 +17,7 @@ if(isset($_POST['submit'])) {
         validationError("Invalid Email");
     }
 
-    if (!preg_match('/^60-1[0-9]-[0-9]{7}$/', $tel)) {
+    if (!preg_match('/^60-1[0-9]-[0-9]{7, 8}$/', $tel)) {
         validationError("Invalid Telephone");
     }
 
