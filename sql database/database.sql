@@ -1,18 +1,97 @@
-
--- ============================================================
--- Brew & Go / Roast & Run
--- UI-08: Order Management Database Schema
--- Database: roast_and_run_db
--- Compatible with: MariaDB 10.4.32
--- ============================================================
-
+CREATE DATABASE IF NOT EXISTS roast_and_run_db;
 USE roast_and_run_db;
 
+CREATE TABLE IF NOT EXISTS user_information (
+	userId INT AUTO_INCREMENT PRIMARY KEY,
+	Full_Name VARCHAR(255) NOT NULL,
+	Email VARCHAR(255) NOT NULL,
+	Phone_Number VARCHAR(255) NOT NULL,
+	Password VARCHAR(255) NOT NULL,
+	Role VARCHAR(255) NOT NULL
+);
 
--- ------------------------------------------------------------
--- 1. ORDERS TABLE
--- Stores the main information for every customer order.
--- ------------------------------------------------------------
+-- 1. Customer loyalty accounts
+CREATE TABLE IF NOT EXISTS loyalty_accounts (
+    loyalty_id INT AUTO_INCREMENT PRIMARY KEY,
+    userId INT NOT NULL UNIQUE,
+    membership_status VARCHAR(50) NOT NULL DEFAULT 'Member',
+    points_balance INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_loyalty_user
+        FOREIGN KEY (userId)
+        REFERENCES user_information(userId)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT chk_loyalty_balance
+        CHECK (points_balance >= 0)
+);
+
+-- 2. Loyalty transaction history
+CREATE TABLE IF NOT EXISTS loyalty_transactions (
+    transaction_id INT AUTO_INCREMENT PRIMARY KEY,
+    loyalty_id INT NOT NULL,
+    points_change INT NOT NULL,
+    reason VARCHAR(255) NOT NULL,
+    adjusted_by INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_transaction_loyalty
+        FOREIGN KEY (loyalty_id)
+        REFERENCES loyalty_accounts(loyalty_id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT fk_transaction_staff
+        FOREIGN KEY (adjusted_by)
+        REFERENCES user_information(userId)
+        ON DELETE SET NULL,
+
+    CONSTRAINT chk_points_change
+        CHECK (points_change <> 0)
+);
+
+-- 3. Available loyalty rewards
+CREATE TABLE IF NOT EXISTS loyalty_rewards (
+    reward_id INT AUTO_INCREMENT PRIMARY KEY,
+    reward_name VARCHAR(150) NOT NULL,
+    description TEXT,
+    points_required INT NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT chk_reward_points
+        CHECK (points_required > 0)
+);
+
+CREATE TABLE IF NOT EXISTS menu_items (
+ item_id INT AUTO_INCREMENT PRIMARY KEY,
+ item_name VARCHAR(150) NOT NULL,
+ category VARCHAR(80) NOT NULL,
+ description TEXT NULL,
+ price DECIMAL(10,2) NOT NULL,
+ mem_price DECIMAL (10, 2) NOT NULL,
+ is_available TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ img_url VARCHAR(255),
+ CONSTRAINT chk_menu_price CHECK (price >= 0)
+);
+CREATE TABLE IF NOT EXISTS promotions (
+ promotion_id INT AUTO_INCREMENT PRIMARY KEY,
+ promotion_name VARCHAR(150) NOT NULL,
+ promo_code VARCHAR(40) NOT NULL UNIQUE,
+ description TEXT NULL,
+ discount_type ENUM('percent','fixed') NOT NULL,
+ discount_value DECIMAL(10,2) NOT NULL,
+ start_date DATE NOT NULL,
+ end_date DATE NOT NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ CONSTRAINT chk_promo_value CHECK (discount_value > 0),
+ CONSTRAINT chk_promo_dates CHECK (end_date >= start_date),
+ CONSTRAINT chk_promo_percent CHECK (discount_type <> 'percent' OR discount_value <= 100)
+);
 
 CREATE TABLE IF NOT EXISTS orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,

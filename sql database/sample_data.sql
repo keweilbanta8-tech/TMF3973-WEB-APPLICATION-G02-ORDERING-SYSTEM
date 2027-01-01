@@ -1,16 +1,130 @@
-```sql
--- ============================================================
--- Brew & Go / Roast & Run
--- UI-08: Order Management
--- File: seed_order_test_data.sql
--- Purpose: Insert sample orders for development and testing
--- Database: roast_and_run_db
--- ============================================================
--- Important before executing: This script assumes order IDs 1–5 are available. If existing orders already use these IDs, the WHERE NOT 
--- EXISTS checks will skip inserting those orders, but the script may still insert test order items or history for existing orders.
--- If those IDs are already occupied, don't execute the seed script until the existing records have been checked.
-
 USE roast_and_run_db;
+
+INSERT INTO `user_information` (`userId`, `Full_Name`, `Email`, `Phone_Number`, `Password`, `Role`) VALUES (NULL, 'admin', 'admin@gmail.com', '60-10-1234567', '$2y$10$dHXT1AqhqCV2bsLyRjfaEeR0vB7yP93QKBPxWri6fLFMqHxA.Qava', 'admin'), (NULL, 'bob', 'bob@gmail.com', '60-10-1234567', '$2y$10$l30zm.HSFQjDbct.rOM2jOcOWI/VaMF0ChvN1YrYW2ePrJpgZT.A.', 'member');
+
+INSERT INTO menu_items (
+    item_name,
+    category,
+    description,
+    price,
+    mem_price,
+    is_available,
+    created_at,
+    updated_at,
+    img_url
+) VALUES
+    (
+        'Kopi Cloud',
+        'Basic Brew',
+        'Silky espresso, fresh milk and a velvety cream cap.',
+        12.00,
+        10.00,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Gula Apong Latte',
+        'Artisan Brew',
+        'Our signature latte sweetened with Sarawak palm sugar.',
+        14.00,
+        11.50,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Cocoa Oat Bliss',
+        'Non-Coffee',
+        'Dutch cocoa, oat milk and a pinch of sea salt.',
+        13.00,
+        11.00,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Long Black',
+        'Basic Brew',
+        'Double espresso poured over filtered water.',
+        9.00,
+        7.50,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1521302080334-4bebac2763a6?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Pandan Matcha',
+        'Non-Coffee',
+        'Earthy matcha with fragrant pandan and fresh milk.',
+        15.00,
+        12.50,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Orange Cold Brew',
+        'Artisan Brew',
+        'Slow-steeped coffee brightened with fresh citrus.',
+        14.00,
+        12.00,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1517959105821-eaf2591984ca?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Hot Caramel Latte',
+        'Hot Beverages',
+        'Comforting espresso with caramel and steamed milk.',
+        13.00,
+        11.00,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1561882468-9110e03e0f78?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Yuzu Espresso Fizz',
+        'Artisan Brew',
+        'Sparkling yuzu soda finished with bold espresso.',
+        15.00,
+        13.00,
+        0,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1627998691167-4dab0dfcae42?auto=format&fit=crop&w=800&q=85'
+    );
+
+INSERT INTO loyalty_rewards
+    (reward_name, description, points_required)
+VALUES
+    ('RM 5 Off Any Drink',
+     'Discount on the next pickup order', 80),
+
+    ('Free Basic Brew',
+     'One Kopi Cloud or Long Black', 100),
+
+    ('Free Artisan Brew',
+     'One selected artisan beverage', 150),
+
+    ('Free Drink & Pastry',
+     'One signature drink and pastry', 250);
+
+-- 5. Create loyalty accounts for existing members
+INSERT INTO loyalty_accounts (userId)
+SELECT userId
+FROM user_information
+WHERE Role = 'member'
+  AND userId NOT IN (
+      SELECT userId FROM loyalty_accounts
+  );
 
 START TRANSACTION;
 
@@ -200,4 +314,3 @@ SELECT
 FROM orders
 WHERE order_id BETWEEN 1 AND 5
 ORDER BY order_id;
-```
