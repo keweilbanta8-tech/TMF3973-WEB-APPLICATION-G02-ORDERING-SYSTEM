@@ -1,7 +1,20 @@
 <?php
 require_once 'config/db.php';
 require_once 'auth/member_auth.php';
+$stmt = $conn->prepare("SELECT Full_Name, Email, Phone_Number FROM user_information WHERE userId = ?");
+    if (!$stmt) {
+    die("Prepare failed: " . $conn->error);
+}
+
+$stmt->bind_param("s", $_SESSION['user_id']);
+$stmt->execute();
+$result = $stmt->get_result();
+$row = $result->fetch_assoc();
+$stmt->close();                    
+
 ?>
+
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -49,35 +62,18 @@ require_once 'auth/member_auth.php';
                     <p class="eyebrow">Roast &amp; Run Members</p>
                     <h1>My Account &amp; Rewards</h1>
                     <!-- PHP: echo $member['full_name'] and $member['email'] -->
-                    <p class="welcome-msg">Welcome back, <strong>Aina Rahman</strong> · aina@example.com</p>
+                    <p class="welcome-msg">Welcome back, <strong><?php echo "$row[Full_Name]"?></strong> · <?php echo "$row[Email]"?></p>
                 </div>
                 <a href="auth/logout.php" class="btn-secondary">Log Out</a>
             </div>
 
             <!-- Membership & Points Summary Cards -->
             <div class="summary-grid">
-                <div class="card status-card">
-                    <p class="card-label">Membership Status</p>
-                    <!-- PHP: echo $member['membership_status'] -->
-                    <p class="big-value">Gold Member</p>
-                    <p class="card-note">Enjoy Member Price (MP) on every drink.</p>
-                </div>
-
                 <div class="card">
                     <p class="card-label">Current Loyalty Balance</p>
                     <!-- PHP: echo $member['loyalty_points'] -->
                     <p class="big-value points-color">175 pts</p>
                     <p class="card-note">Points are added only after an order is marked Completed.</p>
-                </div>
-
-                <div class="card">
-                    <p class="card-label">Next Reward Milestone</p>
-                    <h3 class="milestone-heading">75 pts away from Free Drink &amp; Pastry</h3>
-                    <div class="progress-track">
-                        <!-- PHP: set width percentage based on ($points / 250) * 100 -->
-                        <div class="progress-bar" style="width: 70%;"></div>
-                    </div>
-                    <p class="card-note">175 / 250 pts collected</p>
                 </div>
             </div>
 
@@ -315,18 +311,7 @@ require_once 'auth/member_auth.php';
                 <p class="section-desc">Update your name, phone number, or password.</p>
 
                 <!-- PHP: Handle POST request in update_profile.php -->
-                <?php
-                    $stmt = $conn->prepare("SELECT Full_Name, Email, Phone_Number FROM user_information WHERE userId = ?");
-                    if (!$stmt) {
-                        die("Prepare failed: " . $conn->error);
-                    }
 
-                    $stmt->bind_param("s", $_SESSION['user_id']);
-                    $stmt->execute();
-                    $result = $stmt->get_result();
-                    $row = $result->fetch_assoc();
-                    $stmt->close();                    
-                ?>
                 <form action="member/update_profile.php" method="POST" class="card profile-box">
                     <div class="form-group">
                         <label for="full_name">Full Name *</label>
