@@ -16,7 +16,7 @@ if (
 ) {
     // Prevent unauthorised access to the admin related page.
     http_response_code(403);
-
+    header('Location: auth.html');
     exit(
         "Access denied. Please log in with an authorised staff account."
     );

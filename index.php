@@ -71,13 +71,13 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                 <a href="index.php" class="active">Home</a>
                 <a href="#menu">Menu</a>
                 <a href="#promotions">Promotions</a>
-                <a href="account.html?tab=orders">My Orders</a>
-                <a href="account.html?tab=rewards">Rewards</a>
+                <a href="account.php?tab=orders">My Orders</a>
+                <a href="account.php?tab=rewards">Rewards</a>
             </nav>
 
             <div class="nav-actions">
                 <a href="cart.html" class="cart-btn">Cart <span class="cart-count"><?= $cartCount ?></span></a>
-                <a href="account.html?tab=overview" class="account-btn">My Account</a>
+                <a href="account.php?tab=overview" class="account-btn">My Account</a>
             </div>
         </div>
     </header>
@@ -210,7 +210,7 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                     <h2>Good brews. Better prices.</h2>
                     <p>Join free and save on every cup, from your very first order.</p>
                 </div>
-                <a href="account.html?tab=overview" class="member-btn">Become a member</a>
+                <a href="account.php?tab=overview" class="member-btn">Become a member</a>
             </div>
         </section>
     </main>
@@ -240,7 +240,7 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                 <h3>Quick Links</h3>
                 <ul class="footer-links">
                     <li><a href="#menu">Our menu</a></li>
-                    <li><a href="account.html?tab=rewards">Member rewards</a></li>
+                    <li><a href="account.php?tab=rewards">Member rewards</a></li>
                     <li><a href="#kiosk-hours">Pickup information</a></li>
                 </ul>
             </div>

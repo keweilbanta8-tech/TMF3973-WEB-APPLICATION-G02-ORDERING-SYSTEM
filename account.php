@@ -1,3 +1,8 @@
+<?php
+require_once 'config/db.php';
+require_once 'auth/member_auth.php';
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,10 +14,10 @@
 </head>
 <body>
 
-    <!-- Header Navigation (same as index.html) -->
+    <!-- Header Navigation (same as index.php) -->
     <header class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="logo">
+            <a href="index.php" class="logo">
                 <span class="logo-circle">R&amp;R</span>
                 <span>
                     <span class="logo-title">Roast &amp; Run</span>
@@ -21,9 +26,9 @@
             </a>
 
             <nav class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="index.html#menu">Menu</a>
-                <a href="index.html#promotions">Promotions</a>
+                <a href="index.php">Home</a>
+                <a href="index.php#menu">Menu</a>
+                <a href="index.php#promotions">Promotions</a>
                 <a href="account.html?tab=orders" onclick="showTab('orders'); return false;">My Orders</a>
                 <a href="account.html?tab=rewards" onclick="showTab('rewards'); return false;">Rewards</a>
             </nav>
@@ -46,7 +51,7 @@
                     <!-- PHP: echo $member['full_name'] and $member['email'] -->
                     <p class="welcome-msg">Welcome back, <strong>Aina Rahman</strong> · aina@example.com</p>
                 </div>
-                <a href="logout.php" class="btn-secondary">Log Out</a>
+                <a href="auth/logout.php" class="btn-secondary">Log Out</a>
             </div>
 
             <!-- Membership & Points Summary Cards -->
@@ -348,11 +353,11 @@
         </div>
     </main>
 
-    <!-- Footer (same as index.html) -->
+    <!-- Footer (same as index.php) -->
     <footer class="footer">
         <div class="container footer-grid">
             <div>
-                <a href="index.html" class="logo footer-logo">
+                <a href="index.php" class="logo footer-logo">
                     <span class="logo-circle">R&amp;R</span>
                     <span>
                         <span class="logo-title">Roast &amp; Run</span>
@@ -372,7 +377,7 @@
             <div>
                 <h3>Quick Links</h3>
                 <ul class="footer-links">
-                    <li><a href="index.html#menu">Our menu</a></li>
+                    <li><a href="index.php#menu">Our menu</a></li>
                     <li><a href="account.html?tab=rewards" onclick="showTab('rewards'); return false;">Member rewards</a></li>
                     <li><a href="#kiosk-hours">Pickup information</a></li>
                 </ul>
@@ -419,7 +424,7 @@
             }
         }
 
-        // Open the right tab when coming from index.html (?tab=rewards or ?tab=orders)
+        // Open the right tab when coming from index.php (?tab=rewards or ?tab=orders)
         var params = new URLSearchParams(window.location.search);
         var openTab = params.get("tab");
         if (openTab) {

@@ -14,7 +14,7 @@ if (
 ) {
     // Prevent unauthorised access to the member related page.
     http_response_code(403);
-
+    header('Location: auth.html');
     exit(
         "Access denied. Please log in with a member account."
     );
