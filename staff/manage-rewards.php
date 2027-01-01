@@ -56,7 +56,7 @@ try {
     if ($method === 'GET') {
         $result = $conn->query("
             SELECT reward_id, reward_name, description,
-                   points_required, is_active
+                   points_required, discount_value, is_active
             FROM loyalty_rewards
             ORDER BY reward_id DESC
         ");
@@ -93,12 +93,16 @@ try {
             ["options" => ["min_range" => 1]]
         );
 
+        $discount = filter_var($input['discount_value'] ?? null, FILTER_VALIDATE_INT,
+            ['options'=>['min_range'=>1,'max_range'=>100]]);
+
         if (
             $name === '' ||
             mb_strlen($name) > 150 ||
             mb_strlen($description) > 2000 ||
             $points === false ||
-            $points > 1000000
+            $points > 1000000 ||
+            $discount === false
         ) {
             respond(400, [
                 "success" => false,
@@ -109,11 +113,11 @@ try {
         if ($action === 'add') {
             $stmt = $conn->prepare("
                 INSERT INTO loyalty_rewards
-                    (reward_name, description, points_required)
-                VALUES (?, ?, ?)
+                    (reward_name, description, points_required, discount_value)
+                VALUES (?, ?, ?, ?)
             ");
 
-            $stmt->bind_param("ssi", $name, $description, $points);
+            $stmt->bind_param("ssii", $name, $description, $points, $discount);
         } else {
             $rewardId = filter_var(
                 $input['rewardId'] ?? null,
@@ -132,15 +136,17 @@ try {
                 UPDATE loyalty_rewards
                 SET reward_name = ?,
                     description = ?,
-                    points_required = ?
+                    points_required = ?,
+                    discount_value = ?
                 WHERE reward_id = ?
             ");
 
             $stmt->bind_param(
-                "ssii",
+                "ssiii",
                 $name,
                 $description,
                 $points,
+                $discount,
                 $rewardId
             );
         }

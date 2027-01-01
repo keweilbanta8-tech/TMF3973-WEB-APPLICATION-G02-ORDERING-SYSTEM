@@ -20,6 +20,8 @@ function accountEscape($value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 $pointsBalance = (int)($row['points_balance'] ?? 0);
+require_once __DIR__ . '/member/reward-common.php';
+$availableRewards = rewardReadAvailable($conn);
 $stmt = $conn->prepare('SELECT t.created_at,t.points_change,t.reason,t.order_id FROM loyalty_transactions t JOIN loyalty_accounts l ON l.loyalty_id=t.loyalty_id WHERE l.userId=? ORDER BY t.created_at DESC,t.transaction_id DESC');
 $stmt->bind_param('i', $current_member_id);
 $stmt->execute();
@@ -173,12 +175,13 @@ $accountStatusClasses = ['Pending'=>'badge-pending','Preparing'=>'badge-pending'
                     <div class="card" style="height: fit-content;">
                         <p class="eyebrow">Loyalty Programme</p>
                         <h2 class="section-title" style="font-size: 24px;">Your points, your perks.</h2>
-                        <p class="section-desc">Here is what you can claim right now with your points.</p>
+                        <p class="section-desc">Exchange your points for a percentage discount on your order.</p>
 
-                        <!-- PHP: Loop top 2 rewards where cost <= $points -->
                         <ul class="perk-list">
-                            <li><span>RM 5 Off Any Drink</span><strong>80 pts</strong></li>
-                            <li><span>Free Basic Brew</span><strong>100 pts</strong></li>
+                            <?php foreach (array_slice($availableRewards, 0, 2) as $reward): ?>
+                                <li><span><?= (int)$reward['discount_value'] ?>% off</span><strong><?= (int)$reward['points_required'] ?> pts</strong></li>
+                            <?php endforeach; ?>
+                            <?php if (!$availableRewards): ?><li>No active discount rewards.</li><?php endif; ?>
                         </ul>
 
                         <button type="button" class="btn-primary" onclick="showTab('rewards')">View all rewards</button>
@@ -193,54 +196,23 @@ $accountStatusClasses = ['Pending'=>'badge-pending','Preparing'=>'badge-pending'
                 <h2 class="section-title">Available Rewards</h2>
                 <p class="section-desc">Claim your points for rewards on your next pickup order.</p>
 
-                <!-- PHP: Loop rewards from database. Add class="locked" and disabled button if $points < $reward['cost'] -->
+                <p class="section-desc">Use points for one percentage discount at checkout. Points are deducted when you confirm your order.</p>
                 <div class="rewards-grid">
-
-                    <!-- Reward 1 -->
-                    <div class="card reward-card">
-                        <span class="reward-tag">Discount</span>
-                        <h3>RM 5 Off Any Drink</h3>
-                        <p>Use on your next Roast &amp; Run pickup order.</p>
-                        <div class="reward-cost">80 pts</div>
-                        <form action="redeem_reward.php" method="POST" onsubmit="return confirm('Redeem RM 5 Off Any Drink for 80 pts?');">
-                            <input type="hidden" name="reward_id" value="1">
-                            <button type="submit" class="btn-primary">Redeem</button>
-                        </form>
-                    </div>
-
-                    <!-- Reward 2 -->
-                    <div class="card reward-card">
-                        <span class="reward-tag">Basic Brew</span>
-                        <h3>Free Basic Brew</h3>
-                        <p>Redeem one Kopi Cloud or Long Black for free.</p>
-                        <div class="reward-cost">100 pts</div>
-                        <form action="redeem_reward.php" method="POST" onsubmit="return confirm('Redeem Free Basic Brew for 100 pts?');">
-                            <input type="hidden" name="reward_id" value="2">
-                            <button type="submit" class="btn-primary">Redeem</button>
-                        </form>
-                    </div>
-
-                    <!-- Reward 3 -->
-                    <div class="card reward-card">
-                        <span class="reward-tag">Artisan Brew</span>
-                        <h3>Free Artisan Brew</h3>
-                        <p>Claim a Gula Apong Latte or Orange Cold Brew.</p>
-                        <div class="reward-cost">150 pts</div>
-                        <form action="redeem_reward.php" method="POST" onsubmit="return confirm('Redeem Free Artisan Brew for 150 pts?');">
-                            <input type="hidden" name="reward_id" value="3">
-                            <button type="submit" class="btn-primary">Redeem</button>
-                        </form>
-                    </div>
-
-                    <!-- Reward 4 (Insufficient Points State) -->
-                    <div class="card reward-card locked">
-                        <span class="reward-tag">Bundle</span>
-                        <h3>Free Drink &amp; Pastry</h3>
-                        <p>One signature drink paired with any pastry.</p>
-                        <div class="reward-cost">250 pts</div>
-                        <button type="button" class="btn-primary" disabled>Need 75 more pts</button>
-                    </div>
-
+                    <?php foreach ($availableRewards as $reward): ?>
+                        <?php $canUse = $pointsBalance >= (int)$reward['points_required']; ?>
+                        <div class="card reward-card<?= $canUse ? '' : ' locked' ?>">
+                            <span class="reward-tag"><?= (int)$reward['discount_value'] ?>% discount</span>
+                            <h3><?= accountEscape($reward['reward_name']) ?></h3>
+                            <p><?= accountEscape($reward['description'] ?? '') ?></p>
+                            <div class="reward-cost"><?= (int)$reward['points_required'] ?> pts</div>
+                            <?php if ($canUse): ?>
+                                <a class="btn-primary" href="member/checkout.php?reward_id=<?= (int)$reward['reward_id'] ?>">Use at checkout</a>
+                            <?php else: ?>
+                                <button type="button" class="btn-primary" disabled>Need <?= (int)$reward['points_required'] - $pointsBalance ?> more pts</button>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                    <?php if (!$availableRewards): ?><p>No active discount rewards.</p><?php endif; ?>
                 </div>
 
                 <!-- Loyalty History Table -->

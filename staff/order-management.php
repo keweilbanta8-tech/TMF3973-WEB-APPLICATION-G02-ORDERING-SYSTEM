@@ -7,6 +7,7 @@
 
 require_once '../auth/staff_auth.php';
 require_once '../config/db.php';
+if (empty($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
 function escapeHTML($value)
 {
@@ -801,6 +802,7 @@ if (isset($_GET['success'])) {
                                             method="POST"
                                             class="quick-status-form status-update-form"
                                         >
+                                            <input type="hidden" name="csrf" value="<?= escapeHTML($_SESSION['csrf_token']) ?>">
 
                                             <input
                                                 type="hidden"

@@ -204,7 +204,7 @@ th {
 
 <section class="card" id="rewards">
     <h2>Rewards Management</h2>
-    <p>Add, edit and deactivate loyalty rewards.</p>
+    <p>Add, edit and deactivate percentage discount rewards.</p>
  
     <form id="rewardForm">
         <input type="hidden" id="rewardId">
@@ -218,6 +218,9 @@ th {
         <label for="rewardPoints">Required Points *</label>
         <input type="number" id="rewardPoints"
                min="1" max="1000000" step="1" required>
+
+        <label for="rewardDiscount">Discount (%) *</label>
+        <input type="number" id="rewardDiscount" min="1" max="100" step="1" required>
  
         <button type="submit" id="saveRewardBtn">
             Add Reward
@@ -237,6 +240,7 @@ th {
                     <th>Reward</th>
                     <th>Description</th>
                     <th>Points</th>
+                    <th>Discount</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -497,6 +501,7 @@ function renderRewards() {
             reward.reward_name,
             reward.description || "",
             String(reward.points_required),
+            String(reward.discount_value) + '%',
             active ? "Active" : "Inactive"
         ].forEach(value => {
             const cell = document.createElement("td");
@@ -522,6 +527,8 @@ function renderRewards() {
 
             document.getElementById("rewardPoints").value =
                 reward.points_required;
+
+            document.getElementById("rewardDiscount").value = reward.discount_value;
 
             document.getElementById("saveRewardBtn").textContent =
                 "Save Changes";
@@ -609,6 +616,7 @@ rewardForm.addEventListener("submit", async event => {
         document.getElementById("rewardDescription").value.trim();
     const pointsText = document.getElementById("rewardPoints").value.trim();
     const points = Number(pointsText);
+    const discount = Number(document.getElementById("rewardDiscount").value);
 
     if (
         !name ||
@@ -617,7 +625,8 @@ rewardForm.addEventListener("submit", async event => {
         pointsText === "" ||
         !Number.isSafeInteger(points) ||
         points < 1 ||
-        points > 1000000
+        points > 1000000 ||
+        !Number.isSafeInteger(discount) || discount < 1 || discount > 100
     ) {
         rewardMessage.textContent = "Please enter valid reward details.";
         return;
@@ -627,7 +636,8 @@ rewardForm.addEventListener("submit", async event => {
         action: rewardId ? "edit" : "add",
         name,
         description,
-        points
+        points,
+        discount_value: discount
     };
 
     if (rewardId) {

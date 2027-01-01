@@ -728,6 +728,7 @@ $canReceivePayment = (
                 method="POST"
                 class="action-form status-update-form"
             >
+                <input type="hidden" name="csrf" value="<?= escapeHTML($_SESSION['csrf_token']) ?>">
 
                 <input
                     type="hidden"

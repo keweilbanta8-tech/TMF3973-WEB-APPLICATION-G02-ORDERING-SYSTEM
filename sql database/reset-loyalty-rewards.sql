@@ -1,6 +1,6 @@
--- Deletes existing rewards, then recreates the table and inserts three rewards.
--- Run in the intended project database only.
-DROP TABLE IF EXISTS loyalty_rewards;
+-- Reset reward choices only. Orders now reference this table, so do not DROP it.
+-- Historical orders retain saved discount names, percentages and amounts.
+-- This removes existing reward choices; run only when intentionally resetting them.
 
 CREATE TABLE IF NOT EXISTS loyalty_rewards (
     reward_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -12,8 +12,11 @@ CREATE TABLE IF NOT EXISTS loyalty_rewards (
     discount_value INT NOT NULL,
 
     CONSTRAINT chk_reward_points
-        CHECK (points_required > 0)
+        CHECK (points_required > 0),
+    CONSTRAINT chk_reward_discount CHECK (discount_value BETWEEN 1 AND 100)
 );
+
+DELETE FROM loyalty_rewards;
 
 INSERT INTO loyalty_rewards
     (reward_name, description, points_required, discount_value)

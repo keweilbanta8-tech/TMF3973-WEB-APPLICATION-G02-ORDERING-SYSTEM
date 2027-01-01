@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS loyalty_rewards (
     discount_value INT NOT NULL,
 
     CONSTRAINT chk_reward_points
-        CHECK (points_required > 0)
+        CHECK (points_required > 0),
+    CONSTRAINT chk_reward_discount CHECK (discount_value BETWEEN 1 AND 100)
 );
 
 INSERT INTO loyalty_rewards
@@ -186,6 +187,11 @@ CREATE TABLE IF NOT EXISTS orders (
     customer_name VARCHAR(255) NOT NULL,
 
     total_amount DECIMAL(10, 2) NOT NULL,
+    reward_id INT NULL,
+    reward_name VARCHAR(150) NULL,
+    reward_percent INT NOT NULL DEFAULT 0,
+    reward_points_spent INT NOT NULL DEFAULT 0,
+    discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
 
     order_status ENUM(
         'Pending',
@@ -241,6 +247,9 @@ CREATE TABLE IF NOT EXISTS orders (
         ON UPDATE CASCADE
         ON DELETE RESTRICT,
 
+    CONSTRAINT fk_order_reward FOREIGN KEY (reward_id)
+        REFERENCES loyalty_rewards(reward_id) ON DELETE SET NULL,
+
     CONSTRAINT fk_orders_payment_staff
         FOREIGN KEY (payment_received_by)
         REFERENCES user_information(userId),
@@ -261,13 +270,14 @@ CREATE TABLE IF NOT EXISTS loyalty_transactions (
     adjusted_by INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     order_id INT NULL,
+    entry_type ENUM('earn','redeem','return','adjustment') NOT NULL DEFAULT 'adjustment',
     CONSTRAINT fk_transaction_loyalty FOREIGN KEY (loyalty_id)
         REFERENCES loyalty_accounts(loyalty_id) ON DELETE RESTRICT,
     CONSTRAINT fk_transaction_staff FOREIGN KEY (adjusted_by)
         REFERENCES user_information(userId) ON DELETE SET NULL,
     CONSTRAINT fk_loyalty_transaction_order FOREIGN KEY (order_id)
         REFERENCES orders(order_id) ON DELETE RESTRICT,
-    CONSTRAINT uq_loyalty_transaction_order UNIQUE (order_id),
+    CONSTRAINT uq_loyalty_order_entry UNIQUE (order_id, entry_type),
     CONSTRAINT chk_points_change CHECK (points_change <> 0)
 );
 

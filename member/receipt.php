@@ -23,7 +23,13 @@
     <div class="table"><table><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead><tbody>
         <?php foreach ($items as $item): ?><tr><td><?= cartEscape($item['product_name']) ?></td><td><?= cartMoney(cartPriceCents($item['unit_price'])) ?></td><td><?= (int)$item['quantity'] ?></td><td><?= cartMoney(cartPriceCents($item['subtotal'])) ?></td></tr><?php endforeach; ?>
     </tbody></table></div>
-    <div class="total"><span>Total<br>Tax included</span><strong><?= cartMoney(cartPriceCents($receipt['total_amount'])) ?></strong></div>
+    <div class="line"><span>Subtotal before reward</span><b><?= cartMoney(cartPriceCents($receipt['order_total']) + cartPriceCents($receipt['discount_amount'])) ?></b></div>
+    <?php if ((int)$receipt['reward_points_spent'] > 0): ?>
+        <div class="line"><span><?= cartEscape($receipt['reward_name']) ?> (<?= (int)$receipt['reward_percent'] ?>% off)</span><b>−<?= cartMoney(cartPriceCents($receipt['discount_amount'])) ?></b></div>
+        <div class="line"><span>Points used for discount</span><b><?= (int)$receipt['reward_points_spent'] ?> pts</b></div>
+        <?php if ($receipt['returned_points'] !== null): ?><p class="note"><?= (int)$receipt['returned_points'] ?> redeemed points returned after cancellation.</p><?php endif; ?>
+    <?php endif; ?>
+    <div class="total"><span>Total to pay<br>Tax included</span><strong><?= cartMoney(cartPriceCents($receipt['total_amount'])) ?></strong></div>
     <?php if ($receipt['earned_points'] !== null): ?>
         <div class="line"><span>Points earned on this order</span><b>+<?= (int)$receipt['earned_points'] ?> pts</b></div>
     <?php elseif ($receipt['order_status'] === 'Cancelled'): ?>

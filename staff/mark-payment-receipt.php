@@ -137,7 +137,7 @@ try {
         $stmt->close();
 
         $reason = 'Paid order #' . $orderId . ' (RM1 = 1 point)';
-        $stmt = $conn->prepare('INSERT INTO loyalty_transactions (loyalty_id, points_change, reason, adjusted_by, order_id) VALUES (?, ?, ?, ?, ?)');
+        $stmt = $conn->prepare("INSERT INTO loyalty_transactions (loyalty_id, points_change, reason, adjusted_by, order_id, entry_type) VALUES (?, ?, ?, ?, ?, 'earn')");
         $stmt->bind_param('iisii', $loyaltyId, $points, $reason, $staffId, $orderId);
         $stmt->execute();
         $stmt->close();

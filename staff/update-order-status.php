@@ -7,11 +7,18 @@
 
 require_once '../auth/staff_auth.php';
 require_once '../config/db.php';
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 // Only accept POST requests.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit('Method not allowed.');
+}
+
+$token = $_POST['csrf'] ?? '';
+if (!is_string($token) || empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
+    http_response_code(403);
+    exit('Please reload the order page and try again.');
 }
 
 // Validate the order ID.
@@ -65,7 +72,7 @@ try {
 
     // Retrieve and lock the order.
     $selectSql = "
-        SELECT order_status
+        SELECT order_status, payment_status, customer_id, reward_points_spent
         FROM orders
         WHERE order_id = ?
         FOR UPDATE
@@ -138,6 +145,28 @@ try {
 
     $updateStmt->close();
 
+    // Return redeemed points only when an unpaid order is cancelled.
+    if ($newStatus === 'Cancelled' && $order['payment_status'] === 'Unpaid' && (int)$order['reward_points_spent'] > 0) {
+        $customerId = (int)$order['customer_id'];
+        $points = (int)$order['reward_points_spent'];
+        $stmt = $conn->prepare('SELECT loyalty_id FROM loyalty_accounts WHERE userId=? FOR UPDATE');
+        $stmt->bind_param('i', $customerId);
+        $stmt->execute();
+        $account = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$account) throw new RuntimeException('Loyalty account not found.');
+        $loyaltyId = (int)$account['loyalty_id'];
+        $reason = 'Returned discount points for cancelled order #' . $orderId;
+        $stmt = $conn->prepare("INSERT INTO loyalty_transactions (loyalty_id,points_change,reason,adjusted_by,order_id,entry_type) VALUES (?,?,?,?,?,'return')");
+        $stmt->bind_param('iisii', $loyaltyId, $points, $reason, $staffId, $orderId);
+        $stmt->execute();
+        $stmt->close();
+        $stmt = $conn->prepare('UPDATE loyalty_accounts SET points_balance=points_balance+? WHERE loyalty_id=?');
+        $stmt->bind_param('ii', $points, $loyaltyId);
+        $stmt->execute();
+        $stmt->close();
+    }
+
     // Record the status change and responsible staff member.
     $historySql = "
         INSERT INTO order_status_history (
@@ -186,7 +215,7 @@ try {
 
     exit;
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
 
     // Undo all changes if any operation fails.
     $conn->rollback();
