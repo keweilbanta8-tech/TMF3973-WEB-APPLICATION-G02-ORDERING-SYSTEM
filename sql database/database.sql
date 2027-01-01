@@ -76,6 +76,107 @@ CREATE TABLE IF NOT EXISTS menu_items (
  img_url VARCHAR(255),
  CONSTRAINT chk_menu_price CHECK (price >= 0)
 );
+
+INSERT INTO menu_items (
+    item_name,
+    category,
+    description,
+    price,
+    mem_price,
+    is_available,
+    created_at,
+    updated_at,
+    img_url
+) VALUES
+    (
+        'Kopi Cloud',
+        'Basic Brew',
+        'Silky espresso, fresh milk and a velvety cream cap.',
+        12.00,
+        10.00,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Gula Apong Latte',
+        'Artisan Brew',
+        'Our signature latte sweetened with Sarawak palm sugar.',
+        14.00,
+        11.50,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Cocoa Oat Bliss',
+        'Non-Coffee',
+        'Dutch cocoa, oat milk and a pinch of sea salt.',
+        13.00,
+        11.00,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Long Black',
+        'Basic Brew',
+        'Double espresso poured over filtered water.',
+        9.00,
+        7.50,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1521302080334-4bebac2763a6?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Pandan Matcha',
+        'Non-Coffee',
+        'Earthy matcha with fragrant pandan and fresh milk.',
+        15.00,
+        12.50,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Orange Cold Brew',
+        'Artisan Brew',
+        'Slow-steeped coffee brightened with fresh citrus.',
+        14.00,
+        12.00,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1517959105821-eaf2591984ca?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Hot Caramel Latte',
+        'Hot Beverages',
+        'Comforting espresso with caramel and steamed milk.',
+        13.00,
+        11.00,
+        1,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1561882468-9110e03e0f78?auto=format&fit=crop&w=800&q=85'
+    ),
+    (
+        'Yuzu Espresso Fizz',
+        'Artisan Brew',
+        'Sparkling yuzu soda finished with bold espresso.',
+        15.00,
+        13.00,
+        0,
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        'https://images.unsplash.com/photo-1627998691167-4dab0dfcae42?auto=format&fit=crop&w=800&q=85'
+    );
+
 CREATE TABLE IF NOT EXISTS promotions (
  promotion_id INT AUTO_INCREMENT PRIMARY KEY,
  promotion_name VARCHAR(150) NOT NULL,
@@ -157,14 +258,34 @@ CREATE TABLE IF NOT EXISTS orders (
 
     CONSTRAINT fk_orders_payment_staff
         FOREIGN KEY (payment_received_by)
-        REFERENCES user_information(userId)
-        ON UPDATE CASCADE
-        ON DELETE SET NULL,
+        REFERENCES user_information(userId),
 
     INDEX idx_orders_status (order_status),
     INDEX idx_orders_created_at (created_at),
     INDEX idx_orders_customer (customer_id)
 
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- RECEIPTS TABLE
+
+CREATE TABLE IF NOT EXISTS receipts (
+    receipt_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    receipt_number VARCHAR(32) NOT NULL,
+    issued_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    customer_name VARCHAR(255) NOT NULL,
+    customer_email VARCHAR(255) NOT NULL,
+    total_amount DECIMAL(10, 2) NOT NULL CHECK (total_amount >= 0),
+
+    CONSTRAINT uq_receipts_order UNIQUE (order_id),
+    CONSTRAINT uq_receipts_number UNIQUE (receipt_number),
+
+    CONSTRAINT fk_receipts_order
+        FOREIGN KEY (order_id)
+        REFERENCES orders(order_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 

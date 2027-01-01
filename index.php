@@ -1,43 +1,38 @@
 <?php
 session_start();
-require_once 'config/db.php';
+if (empty($_SESSION['cart_csrf']) || !is_string($_SESSION['cart_csrf'])) {
+    $_SESSION['cart_csrf'] = bin2hex(random_bytes(32));
+}
+$cartAddMessage = is_string($_SESSION['cart_add_message'] ?? null) ? $_SESSION['cart_add_message'] : '';
+unset($_SESSION['cart_add_message']);
 
-$search = isset($_GET['search']) ? trim($_GET['search']) : '';
-$category = isset($_GET['category']) ? trim($_GET['category']) : 'All';
+$search = is_string($_GET['search'] ?? null) ? trim($_GET['search']) : '';
+$category = is_string($_GET['category'] ?? null) ? trim($_GET['category']) : 'All';
 
 $allowedCategories = ['Basic Brew', 'Non-Coffee', 'Artisan Brew', 'Hot Beverages'];
 if ($category !== 'All' && !in_array($category, $allowedCategories, true)) {
     $category = 'All';
 }
 
-$sql = "SELECT item_id, item_name, category, description, price, mem_price, is_available, img_url
-        FROM menu_items
-        WHERE 1=1";
-$params = [];
-$types = '';
-
-if ($category !== 'All') {
-    $sql .= " AND category = ?";
-    $params[] = $category;
-    $types .= 's';
+// Load the menu once. JavaScript filters these cards without reloading the page.
+// Keeping all rows also lets "All Drinks" restore items after a filtered URL.
+$menuItems = [];
+$menuError = false;
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+try {
+    require_once __DIR__ . '/config/db.php';
+    $stmt = $conn->prepare(
+        'SELECT item_id, item_name, category, description, price, mem_price, is_available, img_url
+         FROM menu_items ORDER BY item_id ASC'
+    );
+    $stmt->execute();
+    $menuItems = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+} catch (mysqli_sql_exception $error) {
+    error_log('Menu retrieval failed: ' . $error->getMessage());
+    http_response_code(503);
+    $menuError = true;
 }
-
-if ($search !== '') {
-    $sql .= " AND (item_name LIKE ? OR description LIKE ?)";
-    $like = '%' . $search . '%';
-    $params[] = $like;
-    $params[] = $like;
-    $types .= 'ss';
-}
-
-$sql .= " ORDER BY item_id ASC";
-
-$stmt = mysqli_prepare($conn, $sql);
-if ($types !== '') {
-    mysqli_stmt_bind_param($stmt, $types, ...$params);
-}
-mysqli_stmt_execute($stmt);
-$result = mysqli_stmt_get_result($stmt);
 
 $cartCount = 0;
 if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
@@ -71,12 +66,12 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                 <a href="index.php" class="active">Home</a>
                 <a href="#menu">Menu</a>
                 <a href="#promotions">Promotions</a>
-                <a href="account.php?tab=orders">My Orders</a>
+                <a href="member/orders.php">My Orders</a>
                 <a href="account.php?tab=rewards">Rewards</a>
             </nav>
 
             <div class="nav-actions">
-                <a href="cart.html" class="cart-btn">Cart <span class="cart-count"><?= $cartCount ?></span></a>
+                <a href="cart.html" class="cart-btn">Cart <span class="cart-count" id="cart-count" aria-live="polite"><?= $cartCount ?></span></a>
                 <a href="account.php?tab=overview" class="account-btn">My Account</a>
             </div>
         </div>
@@ -116,7 +111,7 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                             class="search-input"
                             placeholder="Search drinks..."
                             value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
-                            onkeyup="filterMenu()"
+                            oninput="filterMenu()"
                         >
                         <button type="submit" class="search-btn">Search</button>
                     </form>
@@ -143,23 +138,27 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                     <?php endforeach; ?>
                 </div>
 
+                <p id="cart-add-message" role="status" aria-live="polite" <?= $cartAddMessage === '' ? 'hidden' : '' ?>><?= htmlspecialchars($cartAddMessage, ENT_QUOTES, 'UTF-8') ?></p>
                 <div class="menu-grid" id="menuGrid">
-                    <?php if ($result && mysqli_num_rows($result) > 0): ?>
-                        <?php while ($row = mysqli_fetch_assoc($result)): ?>
+                    <?php if ($menuError): ?>
+                        <p class="empty-menu" role="alert">The menu is temporarily unavailable. Please try again later.</p>
+                    <?php elseif ($menuItems): ?>
+                        <?php foreach ($menuItems as $row): ?>
                             <?php
                             $item_id = (int)$row['item_id'];
                             $name = $row['item_name'];
                             $cat = $row['category'];
-                            $desc = $row['description'];
+                            $desc = $row['description'] ?? '';
                             $price = number_format((float)$row['price'], 2);
                             $memPrice = number_format((float)$row['mem_price'], 2);
                             $available = (int)$row['is_available'] === 1;
-                            $imgUrl = $row['img_url'];
+                            $imgUrl = $row['img_url'] ?? '';
                             ?>
                             <div
                                 class="drink-card<?= $available ? '' : ' unavailable' ?>"
                                 data-category="<?= htmlspecialchars($cat, ENT_QUOTES, 'UTF-8') ?>"
                                 data-name="<?= htmlspecialchars(mb_strtolower($name, 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>"
+                                data-search="<?= htmlspecialchars(mb_strtolower($name . ' ' . $desc, 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>"
                             >
                                 <div class="drink-img-box">
                                     <img
@@ -185,7 +184,8 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                                         </div>
                                     </div>
                                     <?php if ($available): ?>
-                                        <form action="member/cart_add.php" method="POST">
+                                        <form action="member/cart_add.php" method="POST" data-add-to-cart>
+                                            <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['cart_csrf'], ENT_QUOTES, 'UTF-8') ?>">
                                             <input type="hidden" name="product_id" value="<?= $item_id ?>">
                                             <button type="submit" class="add-cart-btn">Add to Cart</button>
                                         </form>
@@ -194,11 +194,14 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                                     <?php endif; ?>
                                 </div>
                             </div>
-                        <?php endwhile; ?>
+                        <?php endforeach; ?>
                     <?php else: ?>
                         <p class="empty-menu">No drinks match your current filter.</p>
                     <?php endif; ?>
                 </div>
+                <?php if (!$menuError && $menuItems): ?>
+                    <p class="empty-menu" id="menu-no-results" role="status" hidden>No drinks match your current filter.</p>
+                <?php endif; ?>
             </div>
         </section>
 
@@ -266,23 +269,67 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
         }
 
         function filterMenu() {
-            var keyword = document.getElementById("searchInput").value.toLowerCase();
+            var keyword = document.getElementById("searchInput").value.toLowerCase().trim();
             var cards = document.querySelectorAll(".drink-card");
+            var visibleCount = 0;
 
             for (var i = 0; i < cards.length; i++) {
                 var cardCategory = cards[i].getAttribute("data-category");
-                var cardName = cards[i].getAttribute("data-name");
+                var cardSearch = cards[i].getAttribute("data-search");
 
                 var matchCategory = (selectedCategory === "All" || cardCategory === selectedCategory);
-                var matchSearch = cardName.indexOf(keyword) !== -1;
+                var matchSearch = cardSearch.indexOf(keyword) !== -1;
 
                 cards[i].style.display = (matchCategory && matchSearch) ? "flex" : "none";
+                if (matchCategory && matchSearch) visibleCount++;
             }
+
+            var noResults = document.getElementById("menu-no-results");
+            if (noResults) noResults.hidden = visibleCount > 0;
         }
+
+        filterMenu();
+
+        // Add in the background, keeping the current menu filters and position.
+        // Queue separate items so the cart counter updates in request order.
+        var cartAddQueue = Promise.resolve();
+        document.querySelectorAll('form[data-add-to-cart]').forEach(function(form) {
+            var button = form.querySelector('button');
+            var label = button.textContent;
+            var resetTimer;
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                clearTimeout(resetTimer);
+                button.disabled = true;
+                button.textContent = 'Adding…';
+                button.setAttribute('aria-busy', 'true');
+                cartAddQueue = cartAddQueue.then(async function() {
+                    var message = document.getElementById('cart-add-message');
+                    try {
+                        var response = await fetch(form.action, {
+                            method: 'POST',
+                            body: new FormData(form),
+                            headers: {'Accept': 'application/json'},
+                            credentials: 'same-origin'
+                        });
+                        var data = await response.json();
+                        if (!response.ok || !data.success) throw new Error(data.message || 'Unable to add this item.');
+                        document.getElementById('cart-count').textContent = data.count;
+                        button.textContent = 'Added ✓';
+                        message.textContent = data.message;
+                    } catch (error) {
+                        button.textContent = label;
+                        message.textContent = error.message || 'Unable to add this item. Please try again.';
+                    } finally {
+                        message.hidden = false;
+                        button.disabled = false;
+                        button.removeAttribute('aria-busy');
+                        resetTimer = setTimeout(function() { button.textContent = label; }, 1200);
+                    }
+                });
+            });
+        });
     </script>
 
 </body>
 </html>
-<?php
-mysqli_stmt_close($stmt);
-?>

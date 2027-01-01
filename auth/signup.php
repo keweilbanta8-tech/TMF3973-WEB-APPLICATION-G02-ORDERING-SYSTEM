@@ -2,22 +2,22 @@
 require_once "../config/db.php";
 
 if(isset($_POST['submit'])) {
-    $fullName = $_POST['fullName'];
-    $email = $_POST['email'];
-    $tel = $_POST['telephone'];
-    $userPassword = $_POST['password'];
-    $confirmPassword = $_POST['confirmPassword'];
+    $fullName = is_string($_POST['fullName'] ?? null) ? trim($_POST['fullName']) : '';
+    $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+    $tel = is_string($_POST['telephone'] ?? null) ? trim($_POST['telephone']) : '';
+    $userPassword = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $confirmPassword = is_string($_POST['confirmPassword'] ?? null) ? $_POST['confirmPassword'] : '';
     $role = "member";
 
-    if (specialCharacters($fullName)) {
+    if ($fullName === '' || strlen($fullName) > 255 || specialCharacters($fullName)) {
         validationError("Invalid First Name");
     }
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    if (strlen($email) > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         validationError("Invalid Email");
     }
 
-    if (!preg_match('/^60-1[0-9]-[0-9]{7, 8}$/', $tel)) {
+    if (!preg_match('/^60-1[0-9]-[0-9]{7,8}$/', $tel)) {
         validationError("Invalid Telephone");
     }
 
@@ -57,7 +57,7 @@ if(isset($_POST['submit'])) {
     $stmt->bind_param("sssss", $fullName, $email, $tel, $passwordHash, $role);
 
     if ($stmt->execute()) {
-        echo "<script>alert('Registered successful');window.location.href='./auth.html';</script>";
+        echo "<script>alert('Registered successful');window.location.href='../auth.html';</script>";
     } else {
         die("Could not execute the insert query: " . $stmt->error);
     }
@@ -70,7 +70,7 @@ function specialCharacters($string) {
 }
 
 function validationError($message) {
-    echo "<script>alert('$message');window.location.href='./auth.html?mode=signup';</script>";
+    echo "<script>alert('$message');window.location.href='../auth.html?mode=signup';</script>";
     exit;
 }
 ?>

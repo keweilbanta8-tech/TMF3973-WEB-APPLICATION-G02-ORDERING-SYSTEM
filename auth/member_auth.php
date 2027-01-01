@@ -6,15 +6,17 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Check whether the user is logged in as an administrator.
-if (
-    !isset($_SESSION['user_id']) ||
-    !isset($_SESSION['role']) ||
-    $_SESSION['role'] !== 'member'
-) {
+// Redirect guests relative to the requested page, not this included file.
+if (!isset($_SESSION['user_id'], $_SESSION['role'])) {
+    $folder = basename(dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+    $loginPage = in_array($folder, ['member', 'staff', 'auth'], true) ? '../auth.html' : 'auth.html';
+    header('Location: ' . $loginPage, true, 302);
+    exit;
+}
+if ($_SESSION['role'] !== 'member') {
     // Prevent unauthorised access to the member related page.
     http_response_code(403);
-    header('Location: auth.html');
+
     exit(
         "Access denied. Please log in with a member account."
     );

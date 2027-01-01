@@ -1,21 +1,57 @@
 <?php
-require_once 'config/db.php';
-require_once 'auth/member_auth.php';
-$stmt = $conn->prepare("SELECT Full_Name, Email, Phone_Number FROM user_information WHERE userId = ?");
-    if (!$stmt) {
-    die("Prepare failed: " . $conn->error);
+header('Cache-Control: no-store');
+if (($_GET['tab'] ?? '') === 'orders') {
+    header('Location: member/orders.php', true, 302);
+    exit;
 }
-
-$stmt->bind_param("s", $_SESSION['user_id']);
+require_once __DIR__ . '/auth/member_auth.php';
+require_once __DIR__ . '/config/db.php';
+$stmt = $conn->prepare('SELECT Full_Name, Email, Phone_Number FROM user_information WHERE userId=?');
+$stmt->bind_param('i', $current_member_id);
 $stmt->execute();
-$result = $stmt->get_result();
-$row = $result->fetch_assoc();
-$stmt->close();                    
-
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$row) {
+    unset($_SESSION['user_id'], $_SESSION['role'], $_SESSION['account_csrf']);
+    header('Location: auth.html');
+    exit;
+}
+function accountEscape($value): string {
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+if (empty($_SESSION['account_csrf']) || !is_string($_SESSION['account_csrf'])) {
+    $_SESSION['account_csrf'] = bin2hex(random_bytes(32));
+}
+$accountToken = $_SESSION['account_csrf'];
+$profileError = $_SESSION['profile_error'] ?? '';
+$profileSuccess = $_SESSION['profile_success'] ?? '';
+$profileOld = is_array($_SESSION['profile_old'] ?? null) ? $_SESSION['profile_old'] : [];
+$profileName = is_string($profileOld['full_name'] ?? null) ? $profileOld['full_name'] : $row['Full_Name'];
+$profilePhone = is_string($profileOld['phone'] ?? null) ? $profileOld['phone'] : $row['Phone_Number'];
+unset($_SESSION['profile_error'], $_SESSION['profile_success'], $_SESSION['profile_old']);
+$cartCount = array_sum(array_map('intval', is_array($_SESSION['cart'] ?? null) ? $_SESSION['cart'] : []));
+$orderCount = $completedCount = 0;
+$recentOrders = [];
+$orderPreviewError = false;
+try {
+    $stmt = $conn->prepare("SELECT COUNT(*) AS total, SUM(order_status='Completed') AS completed FROM orders WHERE customer_id=?");
+    $stmt->bind_param('i', $current_member_id);
+    $stmt->execute();
+    $counts = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    $orderCount = (int)$counts['total'];
+    $completedCount = (int)$counts['completed'];
+    $stmt = $conn->prepare('SELECT order_id,created_at,order_status,total_amount FROM orders WHERE customer_id=? ORDER BY created_at DESC,order_id DESC LIMIT 3');
+    $stmt->bind_param('i', $current_member_id);
+    $stmt->execute();
+    $recentOrders = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+} catch (mysqli_sql_exception $error) {
+    error_log('Account order preview failed: ' . $error->getMessage());
+    $orderPreviewError = true;
+}
+$accountStatusClasses = ['Pending'=>'badge-pending','Preparing'=>'badge-pending','Ready for Pickup'=>'badge-ready','Completed'=>'badge-completed','Cancelled'=>'badge-completed'];
 ?>
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,13 +78,13 @@ $stmt->close();
                 <a href="index.php">Home</a>
                 <a href="index.php#menu">Menu</a>
                 <a href="index.php#promotions">Promotions</a>
-                <a href="account.html?tab=orders" onclick="showTab('orders'); return false;">My Orders</a>
-                <a href="account.html?tab=rewards" onclick="showTab('rewards'); return false;">Rewards</a>
+                <a href="member/orders.php">My Orders</a>
+                <a href="account.php?tab=rewards" onclick="showTab('rewards'); return false;">Rewards</a>
             </nav>
 
             <div class="nav-actions">
-                <a href="cart.html" class="cart-btn">Cart <span class="cart-count">2</span></a>
-                <a href="account.html?tab=overview" class="account-btn" onclick="showTab('overview'); return false;">My Account</a>
+                <a href="cart.html" class="cart-btn">Cart <span class="cart-count"><?= $cartCount ?></span></a>
+                <a href="account.php?tab=overview" class="account-btn" onclick="showTab('overview'); return false;">My Account</a>
             </div>
         </div>
     </header>
@@ -62,18 +98,38 @@ $stmt->close();
                     <p class="eyebrow">Roast &amp; Run Members</p>
                     <h1>My Account &amp; Rewards</h1>
                     <!-- PHP: echo $member['full_name'] and $member['email'] -->
-                    <p class="welcome-msg">Welcome back, <strong><?php echo "$row[Full_Name]"?></strong> · <?php echo "$row[Email]"?></p>
+                    <p class="welcome-msg">Welcome back, <strong><?= accountEscape($row['Full_Name']) ?></strong> · <?= accountEscape($row['Email']) ?></p>
                 </div>
-                <a href="auth/logout.php" class="btn-secondary">Log Out</a>
+                <form id="logout-form" action="auth/logout.php" method="post">
+                    <input type="hidden" name="csrf" value="<?= accountEscape($accountToken) ?>">
+                    <button type="submit" class="btn-secondary">Log Out</button>
+                </form>
             </div>
 
             <!-- Membership & Points Summary Cards -->
             <div class="summary-grid">
+                <div class="card status-card">
+                    <p class="card-label">Membership Status</p>
+                    <!-- PHP: echo $member['membership_status'] -->
+                    <p class="big-value">Gold Member</p>
+                    <p class="card-note">Enjoy Member Price (MP) on every drink.</p>
+                </div>
+
                 <div class="card">
                     <p class="card-label">Current Loyalty Balance</p>
                     <!-- PHP: echo $member['loyalty_points'] -->
                     <p class="big-value points-color">175 pts</p>
                     <p class="card-note">Points are added only after an order is marked Completed.</p>
+                </div>
+
+                <div class="card">
+                    <p class="card-label">Next Reward Milestone</p>
+                    <h3 class="milestone-heading">75 pts away from Free Drink &amp; Pastry</h3>
+                    <div class="progress-track">
+                        <!-- PHP: set width percentage based on ($points / 250) * 100 -->
+                        <div class="progress-bar" style="width: 70%;"></div>
+                    </div>
+                    <p class="card-note">175 / 250 pts collected</p>
                 </div>
             </div>
 
@@ -81,7 +137,7 @@ $stmt->close();
             <div class="tab-bar">
                 <button type="button" class="tab-btn active" id="btn-overview" onclick="showTab('overview')">Overview</button>
                 <button type="button" class="tab-btn" id="btn-rewards" onclick="showTab('rewards')">Rewards &amp; Loyalty</button>
-                <button type="button" class="tab-btn" id="btn-orders" onclick="showTab('orders')">My Orders</button>
+                <button type="button" class="tab-btn" id="btn-orders" onclick="window.location.href='member/orders.php'">My Orders</button>
                 <button type="button" class="tab-btn" id="btn-profile" onclick="showTab('profile')">Profile &amp; Settings</button>
             </div>
 
@@ -93,39 +149,23 @@ $stmt->close();
                     <div>
                         <p class="eyebrow">Your Activity</p>
                         <h2 class="section-title">Recent Orders</h2>
-                        <p class="section-desc">3 total orders · 2 completed</p>
+                        <?php if (!$orderPreviewError): ?><p class="section-desc"><?= $orderCount ?> total orders · <?= $completedCount ?> completed</p><?php endif; ?>
 
-                        <!-- PHP: Loop latest 3 orders from database -->
-                        <div class="card order-card">
-                            <div class="order-card-top">
-                                <div>
-                                    <strong>BG-2026-0018</strong>
-                                    <p class="card-note">15 Dec 2026, 10:35 AM</p>
-                                </div>
-                                <span class="badge badge-ready">Ready for Pickup</span>
+                        <?php if ($orderPreviewError): ?>
+                            <p class="section-desc">Your orders are available in My Orders.</p>
+                        <?php elseif (!$recentOrders): ?>
+                            <p class="section-desc">No orders yet. Your orders will appear after checkout.</p>
+                        <?php else: ?>
+                            <?php foreach ($recentOrders as $recent): ?>
+                            <div class="card order-card">
+                                <div class="order-card-top"><div><strong>Order #<?= (int)$recent['order_id'] ?></strong><p class="card-note"><?= accountEscape(date('d M Y, g:i A', strtotime($recent['created_at']))) ?></p></div><span class="badge <?= $accountStatusClasses[$recent['order_status']] ?? '' ?>"><?= accountEscape($recent['order_status']) ?></span></div>
+                                <div class="order-card-bottom"><span>RM <?= number_format((float)$recent['total_amount'], 2) ?></span><a href="member/order-detail.php?id=<?= (int)$recent['order_id'] ?>" class="text-link">View details &rarr;</a></div>
                             </div>
-                            <div class="order-card-bottom">
-                                <span>3 item(s) · RM 31.50</span>
-                                <a href="order_details.php?id=BG-2026-0018" class="text-link">View details &rarr;</a>
-                            </div>
-                        </div>
-
-                        <div class="card order-card">
-                            <div class="order-card-top">
-                                <div>
-                                    <strong>BG-2026-0012</strong>
-                                    <p class="card-note">12 Dec 2026, 2:10 PM</p>
-                                </div>
-                                <span class="badge badge-completed">Completed</span>
-                            </div>
-                            <div class="order-card-bottom">
-                                <span>1 item(s) · RM 7.50</span>
-                                <a href="order_details.php?id=BG-2026-0012" class="text-link">View details &rarr;</a>
-                            </div>
-                        </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
 
                         <div style="margin-top: 16px;">
-                            <button type="button" class="btn-secondary" onclick="showTab('orders')">View all orders</button>
+                            <button type="button" class="btn-secondary" onclick="window.location.href='member/orders.php'">View all orders</button>
                         </div>
                     </div>
 
@@ -261,47 +301,9 @@ $stmt->close();
 
             <!-- ================= TAB 3: MY ORDERS ================= -->
             <section id="tab-orders" class="tab-content">
-                <p class="eyebrow">Order History</p>
                 <h2 class="section-title">My Orders</h2>
-                <p class="section-desc">View your current and past orders, including pickup status. Payment is collected at the counter.</p>
-
-                <div class="card table-box">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Order ID</th>
-                                <th>Date &amp; Time</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                                <th>Details</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <!-- PHP: Loop customer orders here -->
-                            <tr>
-                                <td><strong>BG-2026-0018</strong></td>
-                                <td>15 Dec 2026, 10:35 AM</td>
-                                <td>RM 31.50</td>
-                                <td><span class="badge badge-ready">Ready for Pickup</span></td>
-                                <td><a href="order_details.php?id=BG-2026-0018" class="text-link">View</a></td>
-                            </tr>
-                            <tr>
-                                <td><strong>BG-2026-0012</strong></td>
-                                <td>12 Dec 2026, 2:10 PM</td>
-                                <td>RM 7.50</td>
-                                <td><span class="badge badge-completed">Completed</span></td>
-                                <td><a href="order_details.php?id=BG-2026-0012" class="text-link">View</a></td>
-                            </tr>
-                            <tr>
-                                <td><strong>BG-2026-0007</strong></td>
-                                <td>08 Dec 2026, 9:20 AM</td>
-                                <td>RM 23.50</td>
-                                <td><span class="badge badge-completed">Completed</span></td>
-                                <td><a href="order_details.php?id=BG-2026-0007" class="text-link">View</a></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <p class="section-desc">View your current and past orders.</p>
+                <a href="member/orders.php" class="btn-primary">View all orders</a>
             </section>
 
             <!-- ================= TAB 4: PROFILE & SETTINGS ================= -->
@@ -311,22 +313,24 @@ $stmt->close();
                 <p class="section-desc">Update your name, phone number, or password.</p>
 
                 <!-- PHP: Handle POST request in update_profile.php -->
-
+                <?php if ($profileError): ?><p class="section-desc" role="alert"><?= accountEscape($profileError) ?></p><?php endif; ?>
+                <?php if ($profileSuccess): ?><p class="section-desc" role="status"><?= accountEscape($profileSuccess) ?></p><?php endif; ?>
                 <form action="member/update_profile.php" method="POST" class="card profile-box">
+                    <input type="hidden" name="csrf" value="<?= accountEscape($accountToken) ?>">
                     <div class="form-group">
                         <label for="full_name">Full Name *</label>
-                        <input type="text" id="full_name" name="full_name" value="<?php echo "$row[Full_Name]"?>" required>
+                        <input type="text" id="full_name" name="full_name" value="<?= accountEscape($profileName) ?>" maxlength="255" required>
                     </div>
 
                     <div class="form-group">
                         <label for="email">Email</label>
-                        <input type="email" id="email" name="email" value="<?php echo "$row[Email]"?>" readonly>
+                        <input type="email" id="email" name="email" value="<?= accountEscape($row['Email']) ?>" readonly>
                         <span class="help-text">Email editing is not allowed.</span>
                     </div>
 
                     <div class="form-group">
                         <label for="phone">Phone Number *</label>
-                        <input type="tel" id="phone" name="phone" value="<?php echo "$row[Phone_Number]"?>" required>
+                        <input type="tel" id="phone" name="phone" value="<?= accountEscape($profilePhone) ?>" pattern="60-1[0-9]-[0-9]{7,8}" placeholder="60-10-1234567" required>
                     </div>
 
                     <div class="form-group">
@@ -341,8 +345,8 @@ $stmt->close();
                     </div>
 
                     <div class="form-actions">
-                        <button type="submit" name="submit" class="btn-primary">Save Changes</button>
-                        <a href="auth/logout.php" class="btn-secondary">Log Out</a>
+                        <button type="submit" class="btn-primary">Save Changes</button>
+                        <button type="submit" form="logout-form" class="btn-secondary">Log Out</button>
                     </div>
                 </form>
             </section>
@@ -375,7 +379,7 @@ $stmt->close();
                 <h3>Quick Links</h3>
                 <ul class="footer-links">
                     <li><a href="index.php#menu">Our menu</a></li>
-                    <li><a href="account.html?tab=rewards" onclick="showTab('rewards'); return false;">Member rewards</a></li>
+                    <li><a href="account.php?tab=rewards" onclick="showTab('rewards'); return false;">Member rewards</a></li>
                     <li><a href="#kiosk-hours">Pickup information</a></li>
                 </ul>
             </div>
@@ -388,6 +392,15 @@ $stmt->close();
     <!-- Simple JS for Tab Switching & History Filter -->
     <script>
         function showTab(tabName) {
+            // Keep older links such as account.php?tab=orders working.
+            if (tabName === "orders") {
+                window.location.href = "member/orders.php";
+                return;
+            }
+
+            var targetPanel = document.getElementById("tab-" + tabName);
+            var targetBtn = document.getElementById("btn-" + tabName);
+            if (!targetPanel || !targetBtn) return;
             var contents = document.querySelectorAll(".tab-content");
             var buttons = document.querySelectorAll(".tab-btn");
 
@@ -397,9 +410,6 @@ $stmt->close();
             for (var j = 0; j < buttons.length; j++) {
                 buttons[j].classList.remove("active");
             }
-
-            var targetPanel = document.getElementById("tab-" + tabName);
-            var targetBtn = document.getElementById("btn-" + tabName);
 
             if (targetPanel && targetBtn) {
                 targetPanel.classList.add("active");

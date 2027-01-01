@@ -3,8 +3,8 @@ session_start();
 require_once "../config/db.php";
 
 if(isset($_POST['login'])) {
-    $email = $_POST['email'];
-    $userPassword = $_POST['password'];
+    $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+    $userPassword = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         validationError("Invalid Email");
@@ -25,6 +25,7 @@ if(isset($_POST['login'])) {
 		session_regenerate_id(true);
 		$_SESSION['role'] = $row['Role'];
 		$_SESSION['user_id'] = $row["userId"];
+        unset($_SESSION['account_csrf'], $_SESSION['profile_error'], $_SESSION['profile_success'], $_SESSION['profile_old']);
 
 		if ($row['Role'] === "admin") {
 			header("location:../staff/order-management.php");

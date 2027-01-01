@@ -1,22 +1,29 @@
 <?php
-require "require_member.php";
-
-$id = (int)($_GET["id"] ?? 0);
-$member = $current_member_id;
-
-// Members can only open their own receipts.
-$stmt = mysqli_prepare($conn, "SELECT * FROM orders WHERE order_id = ? AND customer_id = ?");
-mysqli_stmt_bind_param($stmt, "ii", $id, $member);
-mysqli_stmt_execute($stmt);
-$order = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-if (!$order) {
-    http_response_code(404);
-    exit("Receipt not found.");
+require __DIR__ . '/require_member.php';
+require __DIR__ . '/cart-common.php';
+header('Cache-Control: no-store');
+$orderId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if (!$orderId) {
+    http_response_code(400);
+    exit('Invalid receipt request.');
 }
-
-$stmt = mysqli_prepare($conn, "SELECT * FROM order_items WHERE order_id = ?");
-mysqli_stmt_bind_param($stmt, "i", $id);
-mysqli_stmt_execute($stmt);
-$items = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
-
-function e($value) { return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8"); }
+$stmt = $conn->prepare(
+    'SELECT o.order_id,o.created_at,o.payment_method,o.payment_status,
+            r.receipt_id,r.receipt_number,r.issued_at,r.customer_name,r.customer_email,r.total_amount
+     FROM orders o JOIN receipts r ON r.order_id=o.order_id
+     WHERE o.order_id=? AND o.customer_id=?'
+);
+$stmt->bind_param('ii', $orderId, $current_member_id);
+$stmt->execute();
+$receipt = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$receipt) {
+    http_response_code(404);
+    exit('Receipt not found.');
+}
+$stmt = $conn->prepare('SELECT product_name,quantity,unit_price,subtotal FROM order_items WHERE order_id=? ORDER BY order_item_id');
+$stmt->bind_param('i', $orderId);
+$stmt->execute();
+$items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+$cartCount = array_sum(array_map('intval', is_array($_SESSION['cart'] ?? null) ? $_SESSION['cart'] : []));

@@ -6,12 +6,12 @@
 <title>Your cart | Roast &amp; Run</title>
 <link rel="stylesheet" href="css/cart.css">
 </head>
-<body data-page="cart">
+<body data-page="cart" data-cart-api="member/cart-data.php">
 
 <!-- Header Navigation -->
     <header class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="logo">
+            <a href="index.php" class="logo">
                 <span class="logo-circle">R&amp;R</span>
                 <span>
                     <span class="logo-title">Roast &amp; Run</span>
@@ -19,19 +19,18 @@
                 </span>
             </a>
 
-            <nav class="nav-links">
+            <nav class="nav-links" id="nav">
                 <a href="index.php">Home</a>
-                <a href="#menu">Menu</a>
-                <a href="#promotions">Promotions</a>
-                <a href="account.php?tab=orders">My Orders</a>
-                <a href="account.php?tab=rewards">Rewards</a>
+                <a href="index.php#menu">Menu</a>
+                <a href="index.php#promotions">Promotions</a>
+                <a href="member/orders.php">My Orders</a>
+                <a href="account.html?tab=rewards">Rewards</a>
             </nav>
 
             <div class="nav-actions">
-                <!-- PHP: echo cart item count from $_SESSION['cart'] -->
-                <a href="cart.html" class="cart-btn">Cart <span class="cart-count" id="badge">2</span></a>
+                <a href="cart.html" class="cart-btn">Cart <span class="cart-count" id="badge" hidden>0</span></a>
                 <!-- PHP: show Login if guest, or My Account if logged in -->
-                <a href="account.php?tab=overview" class="account-btn">My Account</a>
+                <a href="account.html?tab=overview" class="account-btn">My Account</a>
                 <button class="icon" id="toggle" aria-label="Toggle menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
             </div>
         </div>
@@ -40,24 +39,26 @@
 <main>
   <p class="eyebrow">Your pickup order</p>
   <h1>Your cart <small id="count"></small></h1>
-  <div class="card empty" id="empty" hidden><h2>Your cart is waiting for a brew.</h2><p>Browse the menu and add your favourites.</p><a class="primary" href="index.html#menu">View menu</a></div>
-  <div class="layout" id="content">
+  <p id="cart-message" class="cart-message" role="status">Loading your cart…</p>
+  <button type="button" id="retry-cart" class="text-action" hidden>Try again</button>
+  <div class="card empty" id="empty" hidden><h2>Your cart is waiting for a brew.</h2><p>Browse the menu and add your favourites.</p><a class="primary" href="index.php#menu">View menu</a></div>
+  <div class="layout" id="content" hidden>
     <div id="items"></div>
     <aside class="card summary">
       <h2>Order summary</h2>
       <div id="lines"></div>
-      <div class="total"><span>Total (Normal Price)<br>Tax included</span><strong id="total"></strong></div>
-      <p class="note"><strong id="save"></strong> Log in or register to unlock Member Price on this order.</p>
+      <div class="total"><span id="total-label">Total (Normal Price)<br>Tax included</span><strong id="total"></strong></div>
+      <p class="note" id="member-note"></p>
       <div class="pay"><div><strong>Pay at Counter</strong><small>Payment is collected upon pickup. No online payment required.</small></div></div>
-      <a class="primary" href="checkout.html">Place Order</a>
+      <a class="primary" id="place-order" href="member/checkout.php" aria-disabled="true">Place Order</a>
     </aside>
   </div>
 </main>
 <footer>
   <div class="wrap foot">
-    <div><a class="logo" href="index.html"><b>R&amp;R</b><span>Roast &amp; Run<small>Kuching</small></span></a><p>Small-batch brews made for Kuching days. Grab a cup, get moving, and make every commute a little warmer.</p></div>
+    <div><a class="logo" href="index.php"><b>R&amp;R</b><span>Roast &amp; Run<small>Kuching</small></span></a><p>Small-batch brews made for Kuching days. Grab a cup, get moving, and make every commute a little warmer.</p></div>
     <div id="hours"><h3>Kiosk hours</h3><p>Mon–Fri · 7:00 AM–8:00 PM<br>Sat–Sun · 8:00 AM–9:00 PM<br>Jalan Song, Kuching, Sarawak</p></div>
-    <div><h3>Quick links</h3><a href="index.html#menu">Our menu</a><a href="account.html?tab=rewards">Member rewards</a><a href="#hours">Pickup information</a></div>
+    <div><h3>Quick links</h3><a href="index.php#menu">Our menu</a><a href="account.html?tab=rewards">Member rewards</a><a href="#hours">Pickup information</a></div>
   </div>
   <div class="copy">© 2026 Roast &amp; Run. Proudly brewed in Kuching.</div>
 </footer>
